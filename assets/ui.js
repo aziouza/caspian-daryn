@@ -41,7 +41,8 @@ async function loadContent(){
   if(!rows.length)node.append(el('p',tr('Әзірге жарияланым жоқ.|Публикаций пока нет.|No entries published yet.')))
   for(const item of rows){
    const card=el('article')
-   card.append(el('small',item.date||''),el('h3',tr(item.title)),el('p',tr(item.description||''),'copy'))
+   if(item.date)card.append(el('small',item.date))
+   card.append(el('h3',tr(item.title)),el('p',tr(item.description||''),'copy'))
    if(/^documents\/[a-zA-Z0-9._-]+\.pdf$/.test(item.link)){
     const pdf=el('a','PDF','link');pdf.href=item.link;card.append(pdf)
    }
@@ -63,7 +64,13 @@ function save(){
  try{localStorage.setItem(storeKey,JSON.stringify(results))}catch{one('#my-results p').textContent=tr('Тек осы бетте|Только на этой странице|This page only')}
  showHistory()
 }
-function openPanel(...nodes){panel.replaceChildren(...nodes);if(!modal.open)modal.showModal();modal.scrollTop=0}
+function openPanel(...nodes){
+ panel.replaceChildren(...nodes)
+ const heading=panel.querySelector('h1,h2')
+ if(heading)heading.id='dialog-title'
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+}
 one('#close').onclick=()=>modal.close()
 const scoreText=r=>r.score+' / '+tests[r.i].length
 function certificate(r){
@@ -89,7 +96,7 @@ document.querySelectorAll('.practice').forEach(btn=>btn.onclick=()=>{
  tests[i].forEach(([q,...a],j)=>{
   const group=el('fieldset');group.append(el('legend',(j+1)+'. '+q))
   a.slice(0,3).forEach((v,k)=>{
-   const input=el('input'),label=el('label');input.type='radio';input.name='q'+j;input.value=k;input.required=true
+   const input=el('input'),label=el('label','','answer');input.type='radio';input.name='q'+j;input.value=k;input.required=true
    label.append(input,' '+v);group.append(label)
   });form.append(group)
  })

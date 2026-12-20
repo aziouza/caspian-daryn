@@ -1,43 +1,39 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Caspian Daryn · Olympiads</title>
-<link rel="stylesheet" href="assets/main.css"><script defer src="assets/ui.js"></script>
+<link rel="stylesheet" href="assets/main.css"><script defer src="assets/ui.js"></script></head><body>
 
-
-
-
-
-<header><div class="wrap bar">
+<a class="skip-link" href="#main">Skip to content</a><header><div class="wrap bar">
 <a class="logo" href="en.html"><svg width="46" height="44" viewBox="0 0 46 44" aria-hidden="true"><path fill="#f4ac24" d="M23 0Q24 12 34 13Q24 14 23 25Q21 14 12 13Q22 12 23 0"/><path fill="#1147aa" d="M3 13Q16 16 21 26V38Q13 31 3 31ZM43 13Q30 16 25 26V38Q33 31 43 31Z"/><path d="M0 35Q12 34 23 42Q34 34 46 35" fill="none" stroke="#102955" stroke-width="3"/></svg>Caspian Daryn</a>
-<nav><a href="#pupils">For students</a><a href="#teachers">For teachers</a><a href="#contests">Olympiads</a><a href="#events">Calendar</a><a href="#guide">Guide</a>
-</nav><div class="row"><a class="lang " href="index.html">KK</a><a class="lang " href="ru.html">RU</a><a class="lang active" href="en.html">EN</a></div>
-<a class="btn" href="#my-results">My results</a><button id="toggle" aria-expanded="false" aria-label="Menu"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div></header>
-<main class="wrap">
+<nav id="main-nav" aria-label="Main navigation"><a href="#pupils">For students</a><a href="#teachers">For teachers</a><a href="#contests">Olympiads</a><a href="#events">Calendar</a><a href="#guide">Guide</a>
+</nav><div class="row languages" role="group" aria-label="Choose language"><a class="lang " href="index.html">KK</a><a class="lang " href="ru.html">RU</a><a class="lang active" aria-current="page" href="en.html">EN</a></div>
+<a class="btn" href="#my-results">My results</a><button id="toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Menu"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div></header>
+<main id="main" class="wrap">
 
-<section class="hero"><div><small> School olympiads</small>
-<h1>Build your skills.<br><em>Aim higher.</em></h1>
+<section class="hero"><div class="hero-copy"><h1>Build your skills.<br><em>Aim higher.</em></h1>
+<p class="hero-topic">School olympiads</p>
 <p>Choose a subject, take a practice test and get your score instantly.</p>
-<a class="btn gold" href="#exams">Explore subjects <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12H21M14 5l7 7-7 7"/></svg></a> <a href="#contests">Olympiads <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19L19 5M6 5h13v13"/></svg></a></div>
-<img src="assets/hero-students.webp" alt="Students studying together"></section>
+<div class="hero-actions"><a class="btn gold" href="#exams">Explore subjects <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12H21M14 5l7 7-7 7"/></svg></a> <a href="#contests">Olympiads <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19L19 5M6 5h13v13"/></svg></a></div></div>
+<img width="1100" height="733" fetchpriority="high" src="assets/hero-students.webp" alt="Students studying together"></section>
 <div class="quick"><a href="#pupils"><i><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 9l10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v8"/></svg></i>For students<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19L19 5M6 5h13v13"/></svg></a><a href="#teachers"><i><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 7Q7 4 2 5v14q5-1 10 2 5-3 10-2V5q-5-1-10 2v14"/></svg></i>For teachers<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19L19 5M6 5h13v13"/></svg></a><a href="#events"><i><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6h18v15H3zM7 3v5m10-5v5M3 11h18M8 15h1m5 0h1"/></svg></i>Calendar<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19L19 5M6 5h13v13"/></svg></a><a href="#results"><i><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 4h12v6a6 6 0 0 1-12 0ZM6 6H2q0 6 4 6m12-6h4q0 6-4 6m-6 4v5m-4 0h8"/></svg></i>Results<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19L19 5M6 5h13v13"/></svg></a></div><section id="exams"><div class="bar"><h2>Explore olympiads</h2>
 <input type="search" id="search" aria-label="Search" placeholder="⌕  Find a subject"></div>
 <div class="row filters"><button aria-pressed="true" data-filter="0">All</button><button aria-pressed="false" data-filter="1">Sciences</button><button aria-pressed="false" data-filter="2">IT</button><button aria-pressed="false" data-filter="3">Humanities</button></div>
 <div class="grid">
-<article data-category="1"><span class="icon">∑</span><h3>Mathematics</h3>
+<article data-category="1"><div class="subject-heading"><span class="icon" aria-hidden="true">∑</span><h3>Mathematics</h3></div>
 <button class="practice" data-test="0">Start practice</button></article>
-<article data-category="1"><span class="icon">⚛</span><h3>Physics</h3>
+<article data-category="1"><div class="subject-heading"><span class="icon" aria-hidden="true">⚛</span><h3>Physics</h3></div>
 <button class="practice" data-test="1">Start practice</button></article>
-<article data-category="2"><span class="icon">&lt;/&gt;</span><h3>Computer science</h3>
+<article data-category="2"><div class="subject-heading"><span class="icon" aria-hidden="true">&lt;/&gt;</span><h3>Computer science</h3></div>
 <button class="practice" data-test="2">Start practice</button></article>
-<article data-category="1"><span class="icon">⚗</span><h3>Chemistry &amp; biology</h3>
+<article data-category="1"><div class="subject-heading"><span class="icon" aria-hidden="true">⚗</span><h3>Chemistry &amp; biology</h3></div>
 <a class="link" href="#guide">Guide</a></article>
-<article data-category="3"><span class="icon">Aa</span><h3>Languages &amp; literature</h3>
+<article data-category="3"><div class="subject-heading"><span class="icon" aria-hidden="true">Aa</span><h3>Languages &amp; literature</h3></div>
 <a class="link" href="#guide">Guide</a></article>
-<article data-category="3"><span class="icon">◎</span><h3>History &amp; geography</h3>
+<article data-category="3"><div class="subject-heading"><span class="icon" aria-hidden="true">◎</span><h3>History &amp; geography</h3></div>
 <a class="link" href="#guide">Guide</a></article></div>
-<p hidden id="empty">No matching subjects</p></section>
-<div class="bar library"><h2>Information centre</h2></div><nav class="directory"><a href="#about">About us</a><a href="#news">News</a><a href="#pupils">For students</a><a href="#tasks">Problem bank</a><a href="#teachers">For teachers</a><a href="#methods">Teaching resources</a><a href="#schools">Specialised schools</a><a href="#ability">Qabilet</a><a href="#contests">Academic olympiads</a><a href="#science">Research projects</a><a href="#arts">Creative competitions</a><a href="#projects">New initiatives</a><a href="#events">Calendar</a><a href="#documents">Documents</a><a href="#results">Public results</a><a href="#protocols">Protocols</a><a href="#winners">Winners</a><a href="#contact">Contact</a></nav>
+<p hidden id="empty" role="status">No matching subjects</p></section>
+<div class="bar library"><h2>Information centre</h2></div><div class="information-layout"><nav class="directory" aria-label="Information centre"><a href="#about">About us</a><a href="#news">News</a><a href="#pupils">For students</a><a href="#tasks">Problem bank</a><a href="#teachers">For teachers</a><a href="#methods">Teaching resources</a><a href="#schools">Specialised schools</a><a href="#ability">Qabilet</a><a href="#contests">Academic olympiads</a><a href="#science">Research projects</a><a href="#arts">Creative competitions</a><a href="#projects">New initiatives</a><a href="#events">Calendar</a><a href="#documents">Documents</a><a href="#results">Public results</a><a href="#protocols">Protocols</a><a href="#winners">Winners</a><a href="#contact">Contact</a></nav>
 <div class="grid two"><section id="about"><h2>About us</h2>
 <div data-feed="about"></div></section><section id="news"><h2>News</h2>
 <div data-feed="news"></div></section><section id="pupils"><h2>For students</h2>
@@ -57,4 +53,5 @@
 <div data-feed="protocols"></div></section><section id="winners"><h2>Winners</h2>
 <div data-feed="winners"></div></section><section id="contact"><h2>Contact</h2>
 <div data-feed="contact"></div></section></div>
-<section id="guide"><h2>Preparation</h2><p>Pick a subject, answer each question and review your score. Print your certificate to PDF.</p></section><section id="my-results"><h2>My results</h2><p>Only the last 20 results are saved in this browser. Clear your history on shared devices.</p><div id="history"></div><button id="clear">Clear history</button></section><dialog><button id="close" aria-label="Close">×</button><div id="screen"></div></dialog></main><footer class="wrap">© Caspian Daryn · School olympiad portal · <a href="admin/">Admin</a></footer></html>
+</div>
+<section id="guide"><h2>Preparation</h2><p>Pick a subject, answer each question and review your score. Print your certificate to PDF.</p></section><section id="my-results"><h2>My results</h2><p>Only the last 20 results are saved in this browser. Clear your history on shared devices.</p><div id="history"></div><button id="clear">Clear history</button></section><dialog aria-labelledby="dialog-title"><button id="close" aria-label="Close">×</button><div id="screen"></div></dialog></main><footer class="wrap">© Caspian Daryn · School olympiad portal · <a href="admin/">Admin</a></footer></body></html>
