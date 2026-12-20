@@ -3,14 +3,14 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Caspian Daryn · {{t('Олимпиадалар|Олимпиады|Olympiads')}}</title>
 <link rel="stylesheet" href="/static/main.css"><script defer src="/static/ui.js"></script>
-{% set labels=[t('Күнтізбе|Календарь|Calendar'),t('Жаңалықтар|Новости|News'),t('Құжаттар|Документы|Documents'),t('Жария нәтижелер|Публичные результаты|Public results'),t('Сынақ тесті|Пробный тест|Practice exam')] %}
+{% set labels=[t('Күнтізбе|Календарь|Calendar'),t('Жаңалықтар|Новости|News'),t('Құжаттар|Документы|Documents'),t('Жария нәтижелер|Публичные результаты|Public results'),t('Сынақ тесті|Пробный тест|Practice exam')] + (sections.values()|map('trim')|list) %}
 {% set login=t('Кіру|Войти|Sign in') %}{% set register=t('Тіркелу|Регистрация|Register') %}
 {% set scores=t('Нәтижелерім|Мои результаты|My results') %}
 {% set admin=t('Басқару|Управление|Admin') %}
 {% macro csrf() %}<input type="hidden" name="csrf" value="{{session.csrf}}">{% endmacro %}
 <header><div class="wrap bar">
 <a class="logo" href="/"><b>CD</b>Caspian Daryn</a>
-<nav><a href="/#exams">{{t('Олимпиадалар|Олимпиады|Olympiads')}}</a><a href="/#events">{{labels[0]}}</a><a href="/#guide">{{t('Дайындық|Подготовка|Guide')}}</a>
+<nav><a href="/#contests">{{t('Олимпиадалар|Олимпиады|Olympiads')}}</a><a href="/#events">{{labels[0]}}</a><a href="/#guide">{{t('Дайындық|Подготовка|Guide')}}</a>
 {% if g.user %}<a href="/scores">{{scores}}</a>{% if g.user.admin %}<a href="/admin/">{{admin}}</a>{% endif %}{% endif %}</nav>
 <div class="row">{% for lang in ['kk','ru','en'] %}<a class="lang {{'active' if loop.index0==g.lang}}" href="/lang/{{lang}}">{{lang|upper}}</a>{% endfor %}</div>
 {% if g.user %}<form method="post" action="/account/logout">{{csrf()}}<button>{{t('Шығу|Выйти|Sign out')}}</button></form>{% else %}<a class="btn" href="/account/login">{{login}} ↗</a>{% endif %}
@@ -20,8 +20,12 @@
 <section class="hero"><div><small>✦ &nbsp; {{t('Мектеп олимпиадалары|Школьные олимпиады|School olympiads')}}</small>
 <h1>{{t('Біліміңді шыңда.|Углубляй знания.|Build your skills.')}}<br><em>{{t('Биікке ұмтыл.|Стремись выше.|Aim higher.')}}</em></h1>
 <p>{{t('Пәнді таңда, сынақ тестін тапсыр және өз нәтижеңді бірден көр.|Выбери предмет, пройди пробный тест и сразу узнай результат.|Choose a subject, take a practice test and get your score instantly.')}}</p>
-<a class="btn gold" href="#exams">{{t('Пәнді таңдау|Выбрать предмет|Explore subjects')}} &nbsp; ↓</a></div>
+<a class="btn gold" href="#contests">{{t('Пәнді таңдау|Выбрать предмет|Explore subjects')}} &nbsp; ↓</a> <a href="#exams">{{labels[4]}} ↘</a></div>
 <img src="/hero.webp" alt="{{t('Оқушылар бірге дайындалуда|Ученики готовятся вместе|Students studying together')}}"></section>
+<nav class="directory">{% for k in ['about','news','contests','science','arts','projects','events','documents','results','protocols','winners','contact'] %}<a href="#{{k}}">{{t(labels[groups.index(k)])}}</a>{% endfor %}</nav>
+<div class="grid two">{% for k in ['about','news','contests','science','arts','projects','events','documents','results','protocols','winners','contact'] %}<section id="{{k}}"><h2>{{t(labels[groups.index(k)])}}</h2>
+{% for x in items if x.kind==k %}<article><small>{{x.day}}</small><h3>{{t(x.title)}}</h3><p class="copy">{{t(x.body)}}</p>{% if x.url %}<a class="link" href="{{x.url}}" rel="noopener noreferrer">{% if x.url.startswith('https://darynatyrau.kz/') %}Дарын-Атырау · {% endif %}{{t('Толығырақ|Подробнее|Details')}} ↗</a>{% endif %}{% if x.attached %}<a class="link" href="/pdf/{{x.id}}">PDF ↓</a>{% endif %}</article>
+{% else %}<p>{{t('Әзірге жарияланым жоқ.|Публикаций пока нет.|No entries published yet.')}}</p>{% endfor %}</section>{% endfor %}</div>
 <section id="exams"><div class="bar"><h2>{{t('Олимпиада бағыттары|Предметы олимпиад|Explore olympiads')}}</h2>
 <input type="search" id="search" aria-label="{{t('Іздеу|Поиск|Search')}}" placeholder="⌕  {{t('Пәнді іздеу|Найти предмет|Find a subject')}}"></div>
 <div class="row filters">{% for x in ['Барлығы|Все|All','Жаратылыстану|Естественные науки|Sciences','IT|IT|IT','Гуманитарлық|Гуманитарные науки|Humanities'] %}<button aria-pressed="{{'true' if loop.first else 'false'}}" data-filter="{{loop.index0}}">{{t(x)}}</button>{% endfor %}</div>
@@ -30,9 +34,6 @@
 {% for x in items if x.kind=='exam' and x.subject==j %}<a class="link" href="/exam/{{x.id}}">{{t(x.title)}} ↗</a>
 {% else %}<a class="link" href="#guide">{{t('Дайындық нұсқаулығы|Как подготовиться|Preparation guide')}} →</a>{% endfor %}</article>{% endfor %}</div>
 <p hidden id="empty">{{t('Пән табылмады|Предмет не найден|No matching subjects')}}</p></section>
-<div class="grid two">{% for k in groups[:4] %}<section id="{{k}}"><h2>{{labels[loop.index0]}}</h2>
-{% for x in items if x.kind==k %}<article><small>{{x.day}}</small><h3>{{t(x.title)}}</h3><p>{{t(x.body)}}</p>{% if x.url %}<a class="link" href="{{x.url}}" rel="noopener noreferrer">{{t('Толығырақ|Подробнее|Details')}} ↗</a>{% endif %}{% if x.attached %}<a class="link" href="/pdf/{{x.id}}">PDF ↓</a>{% endif %}</article>
-{% else %}<p>{{t('Әзірге жарияланым жоқ.|Публикаций пока нет.|No entries published yet.')}}</p>{% endfor %}</section>{% endfor %}</div>
 <section id="guide"><h2>{{t('Қалай дайындалуға болады?|Как подготовиться?|How do I prepare?')}}</h2>
 <p>{{t('Пәнді таңдап, тақырыптарды қайтала. Сынақ тестіне кіру үшін тіркел. Ресми жарысқа қатысу шарттарын күнтізбедегі хабарландырудан тексер.|Выбери предмет и повтори темы. Зарегистрируйся для пробного теста. Условия официального участия уточни в календаре.|Choose a subject and review its topics. Register to take a practice test. Check the calendar for official entry requirements.')}}</p>
 <details><summary>{{t('Сертификатты қайдан аламын?|Где найти сертификат?|Where is my certificate?')}}</summary><p>{{t('Нәтижелерім бөлімінен сертификатты ашып, PDF түрінде сақта.|Открой сертификат в разделе «Мои результаты» и сохрани в PDF.|Open a certificate under My results and print it to PDF.')}}</p></details></section>
@@ -54,7 +55,7 @@
 {% elif panel %}
 <h2>{{admin}}</h2><div class="grid two"><form class="box" method="post" enctype="multipart/form-data">{{csrf()}}
 <input type="hidden" name="id" value="{{edit.id if edit else ''}}">
-<label>{{t('Бөлім|Раздел|Section')}}<select name="kind">{% for k in groups %}<option value="{{k}}" {{'selected' if edit and edit.kind==k}}>{{labels[loop.index0]}}</option>{% endfor %}</select></label>
+<label>{{t('Бөлім|Раздел|Section')}}<select name="kind">{% for k in groups %}<option value="{{k}}" {{'selected' if edit and edit.kind==k}}>{{t(labels[loop.index0])}}</option>{% endfor %}</select></label>
 <label>{{t('Тақырып|Название|Title')}}<input name="title" required maxlength="200" value="{{edit.title if edit else ''}}"></label>
 <label>{{t('Күні|Дата|Date')}}<input type="date" name="day" value="{{edit.day or ''}}"></label>
 <label>{{t('Пән (тест)|Предмет теста|Exam subject')}}<select name="subject">{% for s in subjects %}<option value="{{loop.index0}}" {{'selected' if edit and edit.subject==loop.index0}}>{{t(s)}}</option>{% endfor %}</select></label>
@@ -62,7 +63,7 @@
 <label>HTTPS<input type="url" name="url" value="{{edit.url or ''}}"></label>
 <label>PDF (≤ 4 MB)<input type="file" name="file" accept=".pdf"></label>
 <button>{{t('Сақтау|Сохранить|Save')}}</button> <a href="/admin/">+ {{t('Жаңа|Добавить|New')}}</a></form>
-<div>{% for x in items %}<article><small>{{labels[groups.index(x.kind)]}}</small><h3>{{t(x.title)}}</h3><a class="link" href="?edit={{x.id}}">{{t('Өңдеу|Изменить|Edit')}}</a>
+<div>{% for x in items %}<article><small>{{t(labels[groups.index(x.kind)])}}</small><h3>{{t(x.title)}}</h3><a class="link" href="?edit={{x.id}}">{{t('Өңдеу|Изменить|Edit')}}</a>
 <form class="inline" method="post">{{csrf()}}<button data-confirm="{{t('Өшіру керек пе?|Удалить запись?|Delete entry?')}}" name="remove" value="{{x.id}}">{{t('Өшіру|Удалить|Delete')}}</button></form></article>{% endfor %}</div></div>
 <h2>{{t('Соңғы нәтижелер|Последние результаты|Recent scores')}}</h2>
 {% elif error %}<h2>{{error}}</h2><p>{{t('Сұрау орындалмады. Деректерді тексеріп, кейін қайталаңыз.|Запрос не выполнен. Проверьте данные и повторите позже.|Request failed. Check your details and try again later.')}}</p><a class="btn" href="/">Caspian Daryn</a>

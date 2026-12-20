@@ -19,7 +19,8 @@ def connect():
     db=sqlite3.connect(root/'portal.db',timeout=10)
     db.row_factory=sqlite3.Row
     return db
-groups=['events','news','documents','results','exam']
+from sections import sections,entries
+groups=['events','news','documents','results','exam',*sections]
 subjects=['Математика|Математика|Mathematics','Физика|Физика|Physics','Информатика|Информатика|Computer science','Химия және биология|Химия и биология|Chemistry & biology','Тілдер және әдебиет|Языки и литература|Languages & literature','Тарих және география|История и география|History & geography']
 def translate(s):
     parts=s.split('|')
@@ -40,6 +41,10 @@ def init():
             'v = 12 m/s, t = 5 s. s = ?;17 m;60 m;7 m;2\nm = 3 kg, a = 4 m/s². F = ?;12 N;7 N;1 N;1',
             '1011₂ = ?₁₀;9;10;11;3\nPython: len([0, 1, 2]) = ?;2;3;4;2']):
                 db.execute("insert into items(kind,title,body,subject) values('exam',?,?,?)",('|'.join(a+' · 01' for a in subjects[i].split('|')),body,i))
+        if db.execute('insert or ignore into setup values(2)').rowcount:
+            for k,title,body,*slug in entries:
+                url='https://darynatyrau.kz/'+slug[0]+'/' if slug else ''
+                db.execute("insert into items(kind,title,body,day,url,subject) values(?,?,?,'',?,0)",(k,title,body,url))
     db.close()
 init()
 @app.cli.command('admin')
@@ -62,7 +67,7 @@ def protect(r):
     r.headers.update({'Content-Security-Policy':"default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",'X-Content-Type-Options':'nosniff','Cache-Control':'no-store','Referrer-Policy':'no-referrer'})
     return r
 def page(**kw):
-    return render_template('portal.html',t=translate,subjects=subjects,groups=groups,**kw)
+    return render_template('portal.html',t=translate,sections=sections,subjects=subjects,groups=groups,**kw)
 def guard(admin=False):
     if not g.user or (admin and (g.user['name']!='admin' or g.user['admin']!=1)):abort(403)
 @app.get('/lang/<lang>')

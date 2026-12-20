@@ -1,7 +1,7 @@
 import tempfile,os,threading
 tmp=tempfile.TemporaryDirectory()
 os.environ.update(DARYN_DATA=tmp.name,LOCAL_HTTP='1')
-from app import app,connect,generate_password_hash
+from app import entries,app,connect,generate_password_hash
 from werkzeug.serving import make_server
 from playwright.sync_api import sync_playwright
 import logging
@@ -63,14 +63,14 @@ with sync_playwright() as p:
  page.click('.box button')
  assert page.locator('article h3').first.inner_text()=='<b>Title</b>'
  visit('/')
- assert page.request.get(url+'/pdf/4').body().startswith(b'%PDF')
- visit('/admin/?edit=4')
+ assert page.request.get(url+'/pdf/'+str(4+len(entries))).body().startswith(b'%PDF')
+ visit('/admin/?edit='+str(4+len(entries)))
  page.fill('[name=title]','Update')
  page.click('.box button')
  assert page.locator('article h3').first.inner_text()=='Update'
  page.on('dialog',lambda dialog:dialog.accept())
  page.locator('[data-confirm]').first.click()
- assert page.locator('article').count()==4
+ assert page.locator('article').count()==4+len(entries)
  assert not errors,errors
  print('Access, CSRF, scoring, certificate, PDF, admin CRUD OK')
  b.close()
