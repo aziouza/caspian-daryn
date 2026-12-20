@@ -93,7 +93,7 @@ input::placeholder, textarea::placeholder { color: #526780; opacity: 1; }
 [data-category]:hover { border-color: #9bb3cf; }
 .subject-heading { display: flex; align-items: center; gap: 12px; min-height: 48px; }
 .subject-heading h3 { font-size: clamp(18px, 1.75vw, 23px); }
-.icon { display: inline-flex; justify-content: center; align-items: center; width: 38px; min-width: 38px; font: 700 26px/1 var(--font); color: var(--blue); }
+.icon { display: inline-flex; justify-content: center; align-items: center; width: auto; min-width: 38px; flex: none; white-space: nowrap; font: 700 23px/1 var(--font); color: var(--blue); }
 .icon:nth-child(1) { font-variant-numeric: lining-nums; }
 .practice { white-space: normal; }
 .link { font-weight: 700; color: var(--blue-dark); display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-decoration-color: #8eaccf; text-underline-offset: 4px; }
@@ -195,7 +195,7 @@ input[type=radio] { accent-color: var(--blue); width: 18px; height: 18px; flex: 
   [data-category] { padding: 16px; gap: 11px; flex-direction: row; align-items: center; }
   .subject-heading { gap: 7px; flex: 1; min-width: 0; }
   .subject-heading h3 { font-size: 17px; }
-  .icon { font-size: 22px; width: 28px; min-width: 28px; }
+  .icon { font-size: 20px; width: auto; min-width: 28px; }
   .practice, [data-category] .link { font-size: 13px; max-width: 48%; margin: 0; padding: 10px 11px; }
   [data-category] .link { padding-inline: 1px; }
   .directory { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 7px; }
