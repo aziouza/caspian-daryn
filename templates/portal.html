@@ -10,7 +10,7 @@
 {% macro csrf() %}<input type="hidden" name="csrf" value="{{session.csrf}}">{% endmacro %}
 <header><div class="wrap bar">
 <a class="logo" href="/"><b>CD</b>Caspian Daryn</a>
-<nav><a href="/#contests">{{t('Олимпиадалар|Олимпиады|Olympiads')}}</a><a href="/#events">{{labels[0]}}</a><a href="/#guide">{{t('Дайындық|Подготовка|Guide')}}</a>
+<nav><a href="/#pupils">{{t(sections.pupils)}}</a><a href="/#teachers">{{t(sections.teachers)}}</a><a href="/#contests">{{t('Олимпиадалар|Олимпиады|Olympiads')}}</a><a href="/#events">{{labels[0]}}</a><a href="/#guide">{{t('Дайындық|Подготовка|Guide')}}</a>
 {% if g.user %}<a href="/scores">{{scores}}</a>{% if g.user.admin %}<a href="/admin/">{{admin}}</a>{% endif %}{% endif %}</nav>
 <div class="row">{% for lang in ['kk','ru','en'] %}<a class="lang {{'active' if loop.index0==g.lang}}" href="/lang/{{lang}}">{{lang|upper}}</a>{% endfor %}</div>
 {% if g.user %}<form method="post" action="/account/logout">{{csrf()}}<button>{{t('Шығу|Выйти|Sign out')}}</button></form>{% else %}<a class="btn" href="/account/login">{{login}} ↗</a>{% endif %}
@@ -22,9 +22,9 @@
 <p>{{t('Пәнді таңда, сынақ тестін тапсыр және өз нәтижеңді бірден көр.|Выбери предмет, пройди пробный тест и сразу узнай результат.|Choose a subject, take a practice test and get your score instantly.')}}</p>
 <a class="btn gold" href="#contests">{{t('Пәнді таңдау|Выбрать предмет|Explore subjects')}} &nbsp; ↓</a> <a href="#exams">{{labels[4]}} ↘</a></div>
 <img src="/hero.webp" alt="{{t('Оқушылар бірге дайындалуда|Ученики готовятся вместе|Students studying together')}}"></section>
-<nav class="directory">{% for k in ['about','news','contests','science','arts','projects','events','documents','results','protocols','winners','contact'] %}<a href="#{{k}}">{{t(labels[groups.index(k)])}}</a>{% endfor %}</nav>
-<div class="grid two">{% for k in ['about','news','contests','science','arts','projects','events','documents','results','protocols','winners','contact'] %}<section id="{{k}}"><h2>{{t(labels[groups.index(k)])}}</h2>
-{% for x in items if x.kind==k %}<article><small>{{x.day}}</small><h3>{{t(x.title)}}</h3><p class="copy">{{t(x.body)}}</p>{% if x.url %}<a class="link" href="{{x.url}}" rel="noopener noreferrer">{% if x.url.startswith('https://darynatyrau.kz/') %}Дарын-Атырау · {% endif %}{{t('Толығырақ|Подробнее|Details')}} ↗</a>{% endif %}{% if x.attached %}<a class="link" href="/pdf/{{x.id}}">PDF ↓</a>{% endif %}</article>
+<nav class="directory">{% for k in ['about','news','pupils','tasks','teachers','methods','schools','ability','contests','science','arts','projects','events','documents','results','protocols','winners','contact'] %}<a href="#{{k}}">{{t(labels[groups.index(k)])}}</a>{% endfor %}</nav>
+<div class="grid two">{% for k in ['about','news','pupils','tasks','teachers','methods','schools','ability','contests','science','arts','projects','events','documents','results','protocols','winners','contact'] %}<section id="{{k}}"><h2>{{t(labels[groups.index(k)])}}</h2>
+{% for x in items if x.kind==k %}<article><small>{{x.day}}</small><h3>{{t(x.title)}}</h3><p class="copy">{{t(x.body)}}</p>{% if x.url %}<a class="link" href="{{x.url}}" rel="noopener noreferrer">{% if x.url.startswith('https://darynatyrau.kz/') %}Дарын-Атырау · {% elif x.url.startswith('https://astanadaryny.kz/') %}Astana Daryny · {% endif %}{{t('Толығырақ|Подробнее|Details')}} ↗</a>{% endif %}{% if x.attached %}<a class="link" href="/pdf/{{x.id}}">PDF ↓</a>{% endif %}</article>
 {% else %}<p>{{t('Әзірге жарияланым жоқ.|Публикаций пока нет.|No entries published yet.')}}</p>{% endfor %}</section>{% endfor %}</div>
 <section id="exams"><div class="bar"><h2>{{t('Олимпиада бағыттары|Предметы олимпиад|Explore olympiads')}}</h2>
 <input type="search" id="search" aria-label="{{t('Іздеу|Поиск|Search')}}" placeholder="⌕  {{t('Пәнді іздеу|Найти предмет|Find a subject')}}"></div>

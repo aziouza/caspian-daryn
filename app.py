@@ -19,7 +19,7 @@ def connect():
     db=sqlite3.connect(root/'portal.db',timeout=10)
     db.row_factory=sqlite3.Row
     return db
-from sections import sections,entries
+from sections import sections,entries,astana_entries
 groups=['events','news','documents','results','exam',*sections]
 subjects=['Математика|Математика|Mathematics','Физика|Физика|Physics','Информатика|Информатика|Computer science','Химия және биология|Химия и биология|Chemistry & biology','Тілдер және әдебиет|Языки и литература|Languages & literature','Тарих және география|История и география|History & geography']
 def translate(s):
@@ -44,6 +44,10 @@ def init():
         if db.execute('insert or ignore into setup values(2)').rowcount:
             for k,title,body,*slug in entries:
                 url='https://darynatyrau.kz/'+slug[0]+'/' if slug else ''
+                db.execute("insert into items(kind,title,body,day,url,subject) values(?,?,?,'',?,0)",(k,title,body,url))
+        if db.execute('insert or ignore into setup values(3)').rowcount:
+            for k,title,body,path in astana_entries:
+                url='https://astanadaryny.kz/'+path if path else ''
                 db.execute("insert into items(kind,title,body,day,url,subject) values(?,?,?,'',?,0)",(k,title,body,url))
     db.close()
 init()

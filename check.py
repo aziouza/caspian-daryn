@@ -1,7 +1,7 @@
 import tempfile,os,threading
 tmp=tempfile.TemporaryDirectory()
 os.environ.update(DARYN_DATA=tmp.name,LOCAL_HTTP='1')
-from app import entries,app,connect,generate_password_hash
+from app import astana_entries,entries,app,connect,generate_password_hash
 from werkzeug.serving import make_server
 from playwright.sync_api import sync_playwright
 import logging
@@ -36,6 +36,8 @@ with sync_playwright() as p:
     assert page.locator('[data-category]:visible').count()==1
     page.fill('#search','zzzz')
     assert page.is_visible('#empty')
+    assert page.locator('a[href^="https://astanadaryny.kz/"]').count()==4
+    assert page.locator('#teachers article').count()==1
     print(width,lang,'OK')
  page.set_viewport_size(dict(width=360,height=800))
  visit('/admin/')
@@ -63,14 +65,14 @@ with sync_playwright() as p:
  page.click('.box button')
  assert page.locator('article h3').first.inner_text()=='<b>Title</b>'
  visit('/')
- assert page.request.get(url+'/pdf/'+str(4+len(entries))).body().startswith(b'%PDF')
- visit('/admin/?edit='+str(4+len(entries)))
+ assert page.request.get(url+'/pdf/'+str(4+len(entries)+len(astana_entries))).body().startswith(b'%PDF')
+ visit('/admin/?edit='+str(4+len(entries)+len(astana_entries)))
  page.fill('[name=title]','Update')
  page.click('.box button')
  assert page.locator('article h3').first.inner_text()=='Update'
  page.on('dialog',lambda dialog:dialog.accept())
  page.locator('[data-confirm]').first.click()
- assert page.locator('article').count()==4+len(entries)
+ assert page.locator('article').count()==4+len(entries)+len(astana_entries)
  assert not errors,errors
  print('Access, CSRF, scoring, certificate, PDF, admin CRUD OK')
  b.close()
