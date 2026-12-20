@@ -43,12 +43,14 @@ def init():
                 db.execute("insert into items(kind,title,body,subject) values('exam',?,?,?)",('|'.join(a+' · 01' for a in subjects[i].split('|')),body,i))
         if db.execute('insert or ignore into setup values(2)').rowcount:
             for k,title,body,*slug in entries:
-                url='https://darynatyrau.kz/'+slug[0]+'/' if slug else ''
+                url=''
                 db.execute("insert into items(kind,title,body,day,url,subject) values(?,?,?,'',?,0)",(k,title,body,url))
         if db.execute('insert or ignore into setup values(3)').rowcount:
             for k,title,body,path in astana_entries:
-                url='https://astanadaryny.kz/'+path if path else ''
+                url=''
                 db.execute("insert into items(kind,title,body,day,url,subject) values(?,?,?,'',?,0)",(k,title,body,url))
+        if db.execute('insert or ignore into setup values(4)').rowcount:
+            db.execute("update items set url='' where url like 'https://astanadaryny.kz/%' or url like 'https://darynatyrau.kz/%'")
     db.close()
 init()
 @app.cli.command('admin')

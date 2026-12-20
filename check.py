@@ -36,7 +36,7 @@ with sync_playwright() as p:
     assert page.locator('[data-category]:visible').count()==1
     page.fill('#search','zzzz')
     assert page.is_visible('#empty')
-    assert page.locator('a[href^="https://astanadaryny.kz/"]').count()==4
+    assert page.locator('a[href^="http"]').count()==0
     assert page.locator('#teachers article').count()==1
     if width < 1000:
         page.click('#toggle')
