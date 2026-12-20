@@ -17,3 +17,12 @@ buttons.forEach(b=>b.onclick=()=>{
 })
 document.querySelectorAll('[data-confirm]').forEach(b=>b.onclick=()=>confirm(b.dataset.confirm))
 document.querySelector('#print')?.addEventListener('click',()=>window.print())
+const menuButton=document.querySelector('#toggle')
+const menu=document.querySelector('header nav')
+function setMenu(open){
+ menuButton.setAttribute('aria-expanded',String(open))
+ menu.classList.toggle('open',open)
+}
+menuButton.addEventListener('click',()=>setMenu(!menu.classList.contains('open')))
+menu.addEventListener('click',()=>setMenu(false))
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)})

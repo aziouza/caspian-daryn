@@ -38,6 +38,12 @@ with sync_playwright() as p:
     assert page.is_visible('#empty')
     assert page.locator('a[href^="https://astanadaryny.kz/"]').count()==4
     assert page.locator('#teachers article').count()==1
+    if width < 1000:
+        page.click('#toggle')
+        assert page.is_visible('header nav')
+        page.keyboard.press('Escape')
+        assert not page.is_visible('header nav')
+    assert page.locator('.quick a').count()==4
     print(width,lang,'OK')
  page.set_viewport_size(dict(width=360,height=800))
  visit('/admin/')
