@@ -1,6 +1,173 @@
 {
   "events": [],
-  "news": [],
-  "documents": [],
-  "results": []
+  "news": [
+    {
+      "id": "16",
+      "title": "Сынақ тесттері|Пробные тесты|Practice tests",
+      "description": "Математика, физика және информатикадан сынақтан өтіңіз. Нәтижелер осы браузерде сақталады.|Пройдите тесты по математике, физике и информатике. Результаты хранятся в этом браузере.|Practise mathematics, physics and computer science. Results stay in this browser.",
+      "date": "",
+      "link": ""
+    }
+  ],
+  "documents": [
+    {
+      "id": "17",
+      "title": "Жобаға дайындық|Подготовка проекта|Project checklist",
+      "description": "Мақсат, әдіс, деректер, қорытынды және дереккөздер тізімін дайында. Ресми талаптарды ұйымдастырушыдан нақтыла.|Подготовь цель, метод, данные, выводы и список источников. Уточни требования у организатора.|Prepare your aim, method, data, conclusions and references. Check official requirements with the organiser.",
+      "date": "",
+      "link": ""
+    }
+  ],
+  "results": [],
+  "about": [
+    {
+      "id": "4",
+      "title": "Caspian Daryn",
+      "description": "Оқушылар мұнда олимпиада бағытын таңдап, сынақ тестін тапсырады. Мұғалімдер мен ата-аналар дайындық жоспарын құру үшін төмендегі нұсқаулықтарды пайдалана алады.|Здесь школьники выбирают направление и проходят пробные тесты. Педагогам и родителям помогут рекомендации по подготовке.|Students can explore competitions and take practice tests. Teachers and families can use these guides to plan preparation.",
+      "date": "",
+      "link": ""
+    },
+    {
+      "id": "5",
+      "title": "Мақсатымыз|Наша цель|Our mission",
+      "description": "Әр оқушыға өз қызығушылығын зерттеп, білімін сынауға мүмкіндік беру. Сынақ тесті ресми байқауға тіркемейді.|Помочь каждому ученику найти интересную тему и проверить знания. Пробный тест не регистрирует участника на официальный конкурс.|Help every student find a subject and check their skills. Practice tests do not register students for official competitions.",
+      "date": "",
+      "link": ""
+    }
+  ],
+  "contests": [
+    {
+      "id": "6",
+      "title": "2–4 сынып · Бастау|2–4 классы · Бастау|Grades 2–4 · Bastau",
+      "description": "Сандар тізбегін жалғастыр. Үшбұрыштар мен шаршылардан өрнек құрап, ережесін түсіндір.|Продолжи числовой ряд. Составь узор из треугольников и квадратов и объясни правило.|Complete a number sequence. Make a pattern using triangles and squares and explain its rule.",
+      "date": "",
+      "link": ""
+    },
+    {
+      "id": "7",
+      "title": "5–6 сынып · Логика|5–6 классы · Логика|Grades 5–6 · Logic",
+      "description": "Бөлшектерді салыстыр. Логикалық есептің шарттарын кестеге жазып, мүмкін емес жауаптарды алып таста.|Сравни дроби. Занеси условия логической задачи в таблицу и исключи невозможные ответы.|Compare fractions. Put the clues of a logic puzzle in a table and eliminate impossible answers.",
+      "date": "",
+      "link": ""
+    },
+    {
+      "id": "8",
+      "title": "7–8 сынып · Тәжірибе|7–8 классы · Эксперимент|Grades 7–8 · Experiments",
+      "description": "Қозғалыс графигін сыз. Екі нүкте арасындағы орташа жылдамдықты есептеп, өлшем бірлігін тексер.|Построй график движения. Рассчитай среднюю скорость между двумя точками и проверь единицы.|Plot distance against time. Calculate the average speed between two points and check the units.",
+      "date": "",
+      "link": ""
+    },
+    {
+      "id": "9",
+      "title": "9–11 сынып · Пәндік дайындық|9–11 классы · Профильная подготовка|Grades 9–11 · Subject practice",
+      "description": "Бір есепті екі тәсілмен шығар. Әр қадамды негіздеп, шешімдерді салыстыр.|Реши задачу двумя способами. Обоснуй каждый шаг и сравни решения.|Solve one problem in two ways. Justify each step and compare the solutions.",
+      "date": "",
+      "link": ""
+    }
+  ],
+  "science": [
+    {
+      "id": "10",
+      "title": "Зерде",
+      "description": "Зерттеу сұрағын жаз. Болжамыңды тексеру үшін бақылау күнделігін жүргіз. Дәлел мен қорытындыны ажырат.|Сформулируй вопрос. Веди дневник наблюдений для проверки гипотезы. Отдели данные от выводов.|Define a question and keep an observation log to test your hypothesis. Separate findings from conclusions.",
+      "date": "",
+      "link": ""
+    },
+    {
+      "id": "11",
+      "title": "PRO ECO",
+      "description": "Мектепте бір аптада қанша қағаз жұмсалатынын есепте. Үнемдеу тәсілін сынап, келесі аптамен салыстыр.|Измерь расход бумаги в школе за неделю. Попробуй способ экономии и сравни результаты через неделю.|Measure paper use at school for one week. Try a saving measure and compare the following week.",
+      "date": "",
+      "link": ""
+    }
+  ],
+  "arts": [
+    {
+      "id": "12",
+      "title": "Абай оқулары|Абаевские чтения|Abai readings",
+      "description": "Абайдың бір өлеңін таңда. Мағыналық кідірістерді белгіле және негізгі ойды өз сөзіңмен жеткіз.|Выбери стихотворение Абая. Отметь смысловые паузы и передай главную мысль своими словами.|Choose a poem by Abai. Mark the pauses and explain the central idea in your own words.",
+      "date": "",
+      "link": ""
+    },
+    {
+      "id": "13",
+      "title": "Жас автор|Юный автор|Young writers",
+      "description": "Туған жерің туралы шағын эссе жаз. Бір нақты оқиға арқылы өз көзқарасыңды көрсет.|Напиши эссе о родном крае. Раскрой свою точку зрения через одно конкретное событие.|Write a short essay about your hometown. Use one specific event to show your perspective.",
+      "date": "",
+      "link": ""
+    }
+  ],
+  "projects": [
+    {
+      "id": "14",
+      "title": "Оқу күнделігі|Читательский дневник|Reading journal",
+      "description": "Апта сайын бір мәтін таңда. Үш негізгі ой мен бір сұрақты жазып, сыныпта талқыла.|Каждую неделю выбирай текст. Запиши три идеи и один вопрос для обсуждения в классе.|Choose a text each week. Record three ideas and a question to discuss in class.",
+      "date": "",
+      "link": ""
+    },
+    {
+      "id": "15",
+      "title": "Жас инженер|Юный инженер|Young engineers",
+      "description": "Бір парақ қағаздан көпір жаса. Әртүрлі бүктеу тәсілдерін қолданып, қайсысы көбірек тиын көтеретінін тексер.|Сделай мост из листа бумаги. Сравни, при каком сгибе мост выдерживает больше монет.|Build a bridge from a sheet of paper. Compare folds to see which design holds the most coins.",
+      "date": "",
+      "link": ""
+    }
+  ],
+  "winners": [],
+  "protocols": [],
+  "contact": [],
+  "pupils": [
+    {
+      "id": "18",
+      "title": "Олимпиаданы таңдау|Выбор олимпиады|Choosing an olympiad",
+      "description": "Республикалық немесе халықаралық олимпиадаға дайындалғанда қатысу тілін, жас шегін және іріктеу кезеңдерін тексер. Онлайн сайыс алдында уақыт белдеуін нақтыла.|Для республиканской или международной олимпиады проверь язык, возраст и этапы отбора. Для онлайн-туров уточни часовой пояс.|Check language, age limits and selection rounds for national or international olympiads. Confirm the time zone for online rounds.",
+      "date": "",
+      "link": ""
+    }
+  ],
+  "tasks": [
+    {
+      "id": "19",
+      "title": "5–6 · Математика|5–6 · Математика|5–6 · Maths",
+      "description": "Екі санның қосындысы 36, айырмасы 8. Кіші санды тап. Тексеру: (36 − 8) ÷ 2 = 14.|Сумма двух чисел 36, разность 8. Найди меньшее число. Проверка: (36 − 8) ÷ 2 = 14.|Two numbers add to 36 and differ by 8. Find the smaller one. Check: (36 − 8) ÷ 2 = 14.",
+      "date": "",
+      "link": ""
+    }
+  ],
+  "teachers": [
+    {
+      "id": "20",
+      "title": "Семинар жоспары|План семинара|Workshop plan",
+      "description": "Бір есепке 20 минут бөліңіз. Алғашқы 5 минутта оқушылар жеке жұмыс істейді, 10 минутта жұппен шешімдерін салыстырады, соңғы 5 минутта бір қатені түсіндіреді.|Отведите на задачу 20 минут. Сначала 5 минут самостоятельной работы, затем 10 минут сравнения решений в парах и 5 минут разбора одной ошибки.|Allow 20 minutes for one problem. Give students 5 minutes alone, 10 minutes to compare solutions in pairs and 5 minutes to explain one mistake.",
+      "date": "",
+      "link": ""
+    }
+  ],
+  "methods": [
+    {
+      "id": "21",
+      "title": "Бағалау парағы|Лист оценивания|Assessment checklist",
+      "description": "Шартты түсіну, тәсілді таңдау және жауапты негіздеу үшін бір-бір ұпай беріңіз. Оқушыға келесі қадамын жазыңыз.|Дайте по баллу за понимание условия, выбор метода и обоснование ответа. Запишите следующий шаг для ученика.|Award one point each for understanding the problem, selecting a method and justifying the answer. Suggest one next step.",
+      "date": "",
+      "link": ""
+    }
+  ],
+  "schools": [
+    {
+      "id": "22",
+      "title": "Астана мектептері|Школы Астаны|Schools in Astana",
+      "description": "Мектептің бағытын, оқыту тілін және қабылдау мерзімін салыстырыңыз. Құжаттар тізімін мектептен нақтылаңыз.|Сравните профиль, язык обучения и сроки приёма. Уточните список документов в школе.|Compare specialisms, teaching languages and application dates. Confirm required documents with the school.",
+      "date": "",
+      "link": ""
+    }
+  ],
+  "ability": [
+    {
+      "id": "23",
+      "title": "Қызығушылықты анықтау|Исследование интересов|Exploring interests",
+      "description": "Қай тапсырманы қайта орындағың келетінін жаз. Таңдауыңды мұғаліммен талқыла. Qabilet туралы ақпарат Астана орталығының сайтында берілген.|Запиши, какое задание хочется повторить. Обсуди выбор с учителем. О программе Qabilet читай на сайте центра Астаны.|Note which activity you would like to repeat and discuss it with a teacher. Read about Qabilet on the Astana centre’s website.",
+      "date": "",
+      "link": ""
+    }
+  ]
 }

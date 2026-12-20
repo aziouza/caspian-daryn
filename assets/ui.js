@@ -1,0 +1,104 @@
+const search=document.querySelector('#search')
+let category='0'
+function filter(){
+ let n=0
+ for(const card of document.querySelectorAll('[data-category]')){
+  card.hidden=(category!=='0' && category!==card.dataset.category)||!card.textContent.toLowerCase().includes(search.value.trim().toLowerCase())
+  if(!card.hidden)n++
+ }
+ document.querySelector('#empty').hidden=n>0
+}
+search?.addEventListener('input',filter)
+const buttons=document.querySelectorAll('[data-filter]')
+buttons.forEach(b=>b.onclick=()=>{
+ category=b.dataset.filter
+ buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)))
+ filter()
+})
+document.querySelectorAll('[data-confirm]').forEach(b=>b.onclick=()=>confirm(b.dataset.confirm))
+document.querySelector('#print')?.addEventListener('click',()=>window.print())
+const menuButton=document.querySelector('#toggle')
+const menu=document.querySelector('header nav')
+function setMenu(open){
+ menuButton.setAttribute('aria-expanded',String(open))
+ menu.classList.toggle('open',open)
+}
+menuButton.addEventListener('click',()=>setMenu(!menu.classList.contains('open')))
+menu.addEventListener('click',()=>setMenu(false))
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)})
+
+const lang=['kk','ru','en'].indexOf(document.documentElement.lang)
+const tr=s=>s.split('|').length===3?s.split('|')[lang].trim():s
+const el=(tag,text='',cls='')=>{const n=document.createElement(tag); n.textContent=text; n.className=cls; return n}
+const feeds=document.querySelectorAll('[data-feed]')
+async function loadContent(){
+ const response=await fetch('data/content.json',{cache:'no-cache'})
+ if(!response.ok)throw Error()
+ const data=await response.json()
+ for(const node of feeds){
+  const key=node.dataset.feed
+  const rows=(data[key]||[]).sort((a,b)=>(key==='events'?1:-1)*(a.date||'').localeCompare(b.date||''))
+  if(!rows.length)node.append(el('p',tr('Әзірге жарияланым жоқ.|Публикаций пока нет.|No entries published yet.')))
+  for(const item of rows){
+   const card=el('article')
+   card.append(el('small',item.date||''),el('h3',tr(item.title)),el('p',tr(item.description||''),'copy'))
+   if(/^documents\/[a-zA-Z0-9._-]+\.pdf$/.test(item.link)){
+    const pdf=el('a','PDF','link');pdf.href=item.link;card.append(pdf)
+   }
+   node.append(card)
+  }
+ }
+}
+loadContent().catch(()=>feeds.forEach(n=>n.replaceChildren(el('p',tr('Жүктеу қатесі|Ошибка загрузки|Unable to load content')))))
+const tests=[
+ [['4x + 6 = 34. x = ?',6,7,8,1],['3, 6, 12, 24, ?',36,42,48,2],['√81 + 4² = ?',25,23,21,0]],
+ [['v = 8 m/s, t = 4 s. s = ?','12 m','32 m','2 m',1],['m = 5 kg, a = 3 m/s². F = ?','15 N','8 N','2 N',0]],
+ [['1101₂ = ?₁₀',10,11,13,2],['Python: len([1, 3, 5, 7]) = ?',3,4,7,1]]
+]
+const one=s=>document.querySelector(s),modal=one('dialog'),panel=one('#screen'),storeKey='caspian-daryn-practice-v1'
+const subject=i=>document.querySelectorAll('[data-category] h3')[i].textContent
+let results=[]
+try{results=JSON.parse(localStorage.getItem(storeKey)||'[]').filter(r=>Number.isInteger(r.i)&&tests[r.i]&&Number.isInteger(r.score)&&typeof r.day==='string').slice(0,20)}catch{}
+function save(){
+ try{localStorage.setItem(storeKey,JSON.stringify(results))}catch{one('#my-results p').textContent=tr('Тек осы бетте|Только на этой странице|This page only')}
+ showHistory()
+}
+function openPanel(...nodes){panel.replaceChildren(...nodes);if(!modal.open)modal.showModal();modal.scrollTop=0}
+one('#close').onclick=()=>modal.close()
+const scoreText=r=>r.score+' / '+tests[r.i].length
+function certificate(r){
+ const cert=el('section','','cert'),name=el('h2'),label=el('label',tr('Лақап ат|Псевдоним|Alias')),input=el('input')
+ label.append(input);input.maxLength=40;input.oninput=()=>name.textContent=input.value
+ cert.append(el('small','CASPIAN DARYN'),el('h1',tr('Қатысу сертификаты|Сертификат участия|Participation certificate')),name,el('p',tr('Сынақ тесті|Пробный тест|Practice test')+' · '+subject(r.i)),el('h2',scoreText(r)),el('p',r.day))
+ const print=el('button',tr('Басып шығару|Печать|Print')+' / PDF')
+ print.onclick=()=>window.print()
+ openPanel(label,cert,print)
+}
+function showHistory(){
+ const history=one('#history');history.replaceChildren();one('#clear').hidden=!results.length
+ for(const r of results){
+  const card=el('article'),button=el('button',tr('Сертификат|Сертификат|Certificate'))
+  button.onclick=()=>certificate(r)
+  card.append(el('strong',subject(r.i)+' · '+scoreText(r)),el('small',r.day),button);history.append(card)
+ }
+}
+one('#clear').onclick=()=>{if(confirm(tr('Тазалау керек пе?|Очистить историю?|Clear history?'))){results=[];save()}}
+showHistory()
+document.querySelectorAll('.practice').forEach(btn=>btn.onclick=()=>{
+ const i=Number(btn.dataset.test),form=el('form')
+ tests[i].forEach(([q,...a],j)=>{
+  const group=el('fieldset');group.append(el('legend',(j+1)+'. '+q))
+  a.slice(0,3).forEach((v,k)=>{
+   const input=el('input'),label=el('label');input.type='radio';input.name='q'+j;input.value=k;input.required=true
+   label.append(input,' '+v);group.append(label)
+  });form.append(group)
+ })
+ form.append(el('button',tr('Аяқтау|Завершить|Finish')))
+ form.onsubmit=event=>{
+  event.preventDefault()
+  const data=new FormData(form),score=tests[i].filter((q,j)=>Number(data.get('q'+j))===q[4]).length
+  const r={i,score,day:new Date().toLocaleDateString('sv-SE')}
+  results=[r,...results].slice(0,20);save();certificate(r)
+ }
+ openPanel(el('h2',subject(i)),form)
+})
