@@ -35,6 +35,3 @@ Tek sunucuda kalıcı, web kökü dışında ve sadece hizmet hesabının erişe
     gunicorn --bind 127.0.0.1:8000 --workers 2 app:app
 
 Vekil arkasında uygulamanın 5 dakikada 25 kimlik doğrulama isteği sınırı ortak IP üzerinden uygulanabilir. Üretim öncesi güvenilen vekil ayarlarını, yedeklemeyi, veri silme ve veli onayı süreçlerini yapılandırın. SQLite yedekleme API'siyle portal.db dosyasını yedekleyin. Gizli anahtarı repoya eklemeyin. Mevcut boş content.json yeni veritabanına bağlı değildir.
-
-## Arşiv
-ZIP paketinde static/archive.json bulunur. GitHub kopyasında arşivi oluşturmak için proje dizininde pip install lxml ve ardından python build_archive.py çalıştırın. Bu işlem iki kurumun açık metinlerini yeniden indirir ve yerel arşivi değiştirir. Arşiv asıl dilde ve salt okunurdur. Ek dosyalar ve medya dahil değildir. Kayıtlarda öğrenci adları bulunabilir. Herkese açık dağıtımdan önce kişisel verileri ve yeniden yayın izinlerini inceleyin.

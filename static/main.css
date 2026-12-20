@@ -103,15 +103,3 @@ header .btn,header button,#toggle{padding:8px;font-size:13px}
 header .bar:has(form) nav{order:5;width:100%;justify-content:center}
 @media(max-width:380px){header .bar{gap:4px}.logo{font-size:15px}header .lang{padding:2px}.hero a svg{width:14px}.hero a,.hero .gold{font-size:12px}}
 @media(max-width:740px){.hero h1{font-size:clamp(26px,7.6vw,46px)}}
-#archive{background:white;padding:clamp(16px,3vw,36px);border:1px solid #dde6f5;border-radius:20px;margin:24px 0}
-#archive small{color:#2458a3}
-#archive p{color:#435873;white-space:pre-line;line-height:1.65}
-#archive .tools{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px}
-#archive .tools>*{min-width:0}
-#archive button:disabled{opacity:.4;cursor:default}
-#records details{padding:18px 0;border-top:1px solid #e2eaf4}
-#records summary{font-weight:600;list-style:none;position:relative;padding-right:32px}
-#records summary:after{content:'+';position:absolute;right:5px;top:8px;color:#124bb3;font-size:22px}
-#records details[open] summary:after{content:'−'}
-#records small{display:block;margin-bottom:6px}
-@media(max-width:900px){#archive .tools{grid-template-columns:1fr 1fr}#archive .tools>*{font-size:14px;padding:10px}}

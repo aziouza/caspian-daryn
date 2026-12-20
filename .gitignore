@@ -3,4 +3,3 @@ instance/
 __pycache__/
 *.db
 .env
-static/archive.json
