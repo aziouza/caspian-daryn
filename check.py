@@ -26,7 +26,7 @@ with sync_playwright() as p:
     page.fill('[name=name]',name)
     page.fill('[name=password]','test-password-123')
     page.click('.sheet button')
-    page.wait_for_url(url+'/')
+    page.wait_for_url(url+('/admin/' if name=='admin' else '/'))
  for width,lang in [(360,'kk'),(768,'ru'),(1366,'en')]:
     page.set_viewport_size(dict(width=width,height=850))
     visit('/lang/'+lang)
@@ -38,8 +38,11 @@ with sync_playwright() as p:
     assert page.is_visible('#empty')
     print(width,lang,'OK')
  page.set_viewport_size(dict(width=360,height=800))
+ visit('/admin/')
+ assert page.url.endswith('/account/login')
  auth('pupil')
  visit('/admin/',403)
+ assert page.request.post(url+'/admin/',form={'csrf':page.locator('header [name=csrf]').input_value(),'remove':'1'}).status==403
  assert page.request.post(url+'/account/logout').status==403
  visit('/exam/1')
  assert ';7;9;2' not in page.content()

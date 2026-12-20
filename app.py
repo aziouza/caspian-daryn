@@ -29,6 +29,7 @@ def init():
     with db:
         db.executescript("""
         create table if not exists users(id integer primary key,name text unique,pw text,admin integer default 0,token text);
+        create unique index if not exists single_owner on users(admin) where admin=1;
         create table if not exists items(id integer primary key autoincrement,kind text,title text,body text,day text,url text,subject integer,pdf blob);
         create table if not exists scores(id integer primary key,uid integer,title text,score integer,total integer,day text,code text unique);
         create table if not exists hits(ip text,t integer);
@@ -63,7 +64,7 @@ def protect(r):
 def page(**kw):
     return render_template('portal.html',t=translate,subjects=subjects,groups=groups,**kw)
 def guard(admin=False):
-    if not g.user or admin and not g.user['admin']:abort(403)
+    if not g.user or (admin and (g.user['name']!='admin' or g.user['admin']!=1)):abort(403)
 @app.get('/lang/<lang>')
 def language(lang):
     if lang not in ['kk','ru','en']:abort(404)
@@ -104,6 +105,7 @@ def account(mode):
     session.clear()
     session.update(lang=lang,token=token)
     session.permanent=True
+    if name=="admin" and u["admin"]:return redirect("/admin/")
     return redirect('/')
 def questions(body):
     rows=[[x.strip() for x in line.split(';')] for line in body.strip().splitlines()]
@@ -144,6 +146,7 @@ def pdf(i):
     return send_file(BytesIO(row[0]),as_attachment=True,download_name=f'daryn-{i}.pdf')
 @app.route('/admin/',methods=['GET','POST'])
 def panel():
+    if not g.user and request.method=='GET':return redirect('/account/login')
     guard(True)
     db=g.db
     if request.method=='GET':
