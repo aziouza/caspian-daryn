@@ -20,4 +20,4 @@ In a Codex session opened in this repository, use `$impeccable init` to establis
 
 ## Official diploma and certificate verification
 
-Only verification (verify/) is public. The staff application is kept separately on the non-deployed development/staff-tools branch. See [setup](supabase/SETUP.md).
+Only verification (verify/) is public. Keep staff applications in private storage outside this public repository. See [setup](supabase/SETUP.md).
