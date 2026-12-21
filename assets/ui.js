@@ -116,6 +116,109 @@ tests[16]=[
  tests[3][0],
  [tr('Бір H₂SO₄ молекуласында барлығы неше атом бар?|Сколько всего атомов в одной молекуле H₂SO₄?|How many atoms are in one molecule of H₂SO₄?'),4,6,7,2]
 ]
+
+// Additional practice questions. Answer indices are zero-based.
+const extra={
+ 0:[
+  ['3(x − 2) = 21. x = ?',7,9,8,1],
+  ['2⁵ − 3² = ?',23,25,19,0],
+  ['15% × 240 = ?',24,32,36,2],
+  ['x + y = 12, x − y = 4. xy = ?',24,32,36,1],
+  ['1/3 + 1/6 = ?','1/2','2/9','1/9',0],
+  ['2, 5, 10, 17, 26, ?',35,36,37,2]],
+ 1:[
+  ['U = 12 V, R = 4 Ω. I = ?','3 A','48 A','8 A',0],
+  ['m = 2 kg, v = 5 m/s. Eₖ = ?','10 J','25 J','50 J',1],
+  ['f = 50 Hz. T = ?','0.2 s','2 s','0.02 s',2],
+  ['ρ = 800 kg/m³, V = 0.5 m³. m = ?','400 kg','1600 kg','80 kg',0]],
+ 2:[
+  ['Python: 17 % 5 = ?',3,2,1,1],
+  ['101₂ + 11₂ = ?₂','1000','111','110',0],
+  ['Python: sum(range(1, 5)) = ?',15,6,10,2],
+  ['Python: "Aktau"[1:3] = ?','Ak','kt','kta',1]],
+ 6:[
+  ['The book ___ by my sister last year.','wrote','was written','has written',1],
+  ['Neither of the two keys ___ the door.','opens','opening','to open',0],
+  ['By the time we arrived, the train ___ already left.','has','is','had',2],
+  ['Which noun is uncountable in standard English?','suitcase','advice','ticket',1]],
+ 7:[
+  ['Укажите антоним слова «узкий».','Тесный','Широкий','Длинный',1],
+  ['В каком слове нужен мягкий знак на конце?','Ноч…','Врач…','Плащ…',0],
+  ['Какое слово является наречием?','Бег','Быстрый','Быстро',2],
+  ['Какое слово стоит в творительном падеже?','Книгу','Книгой','Книге',1]],
+ 8:[
+  ['Қай сөзде тәуелдік жалғауы бар?','Дәптерім','Дәптерлер','Дәптерге',0],
+  ['«Менің атым Қожа» повесін кім жазған?','Сәкен Сейфуллин','Бердібек Соқпақбаев','Ілияс Жансүгіров',1],
+  ['Қайсысы қос сөз?','Балабақша','Көкшетау','Ата-ана',2],
+  ['«Құлагер» поэмасының авторы кім?','Ілияс Жансүгіров','Мағжан Жұмабаев','Абай Құнанбайұлы',0]],
+ 9:[
+  ['Теңге қай жылы айналымға енгізілді?|В каком году ввели тенге?|When was the tenge introduced?',1991,1993,1998,1],
+  ['Қай қала бұрын Ақмола деп аталған?|Какой город раньше назывался Акмолой?|Which city was once called Akmola?','Астана|Астана|Astana','Ақтау|Актау|Aktau','Алматы|Алматы|Almaty',0],
+  ['«Алтын адам» алғаш қай қорғаннан табылды?|В каком кургане впервые нашли «Золотого человека»?|Where was the first Golden Man discovered?','Берел|Берель|Berel','Бесшатыр|Бесшатыр|Besshatyr','Есік|Иссык|Issyk',2],
+  ['Қазақстан БҰҰ-ға қай жылы кірді?|В каком году Казахстан вступил в ООН?|When did Kazakhstan join the UN?',1995,1992,2001,1]],
+ 10:[
+  ['Заң шығарушы органды таңдаңыз.|Выберите законодательный орган.|Which body makes laws?','Парламент|Парламент|Parliament','Сот|Суд|Court','Үкімет|Правительство|Government',0],
+  ['Қайсысы жеке басты куәландыратын құжат?|Что удостоверяет личность?|Which is an identity document?','Чек|Чек|Receipt','Паспорт|Паспорт|Passport','Билет|Билет|Ticket',1],
+  ['Сайлауда дауыс беру қандай құқыққа жатады?|К каким правам относится право голоса на выборах?|Voting in elections is an example of which kind of right?','Мәдени|Культурное|Cultural','Экономикалық|Экономическое|Economic','Саяси|Политическое|Political',2],
+  ['Еңбек шартын кімдер жасасады?|Кто заключает трудовой договор?|Who enters into an employment contract?','Жұмыскер мен жұмыс беруші|Работник и работодатель|Employee and employer','Сатушы мен сатып алушы|Продавец и покупатель|Seller and buyer','Автор мен оқырман|Автор и читатель|Author and reader',0]],
+ 11:[
+  ['Er ___ jeden Tag ein Buch.','liest','lesen','lest',0],
+  ['Das ist ___ Apfel.','eine','ein','einen',1],
+  ['Wir bleiben zu Hause, weil es ___.','regnen','regne','regnet',2],
+  ['Wie lautet der Nominativ Plural von „das Kind“?','Kinder','Kinde','Kindern',0]],
+ 12:[
+  ['«Үлкен» сөзінің антонимін табыңыз.','Биік','Кіші','Ұзын',1],
+  ['«Сенің ... қайда?»','кітабың','кітабым','кітабы',0],
+  ['Қай сөз «қашан?» деген сұраққа жауап береді?','Мектеп','Жасыл','Кеше',2],
+  ['«Мы живём в Актау» сөйлемінің аудармасын табыңыз.','Біз Ақтауға барамыз.','Біз Ақтауда тұрамыз.','Біз Ақтаудан келдік.',1]],
+ 13:[
+  ['Je voudrais ___ eau.','de l’','du','de la',0],
+  ['Tu ___ quel âge ?','es','as','a',1],
+  ['Elles sont très ___.','heureux','heureuse','heureuses',2],
+  ['Hier, nous ___ un film.','avons vu','sommes vu','voyons',0]],
+ 14:[
+  ['Адам жүрегінде неше қуыс бар?|Сколько камер в сердце человека?|How many chambers does a human heart have?',2,3,4,2],
+  ['ДНҚ-да аденин қай негізбен жұптасады?|С каким основанием соединяется аденин в ДНК?|Which base pairs with adenine in DNA?','Тимин|Тимин|Thymine','Гуанин|Гуанин|Guanine','Цитозин|Цитозин|Cytosine',0],
+  ['Қанның қай жасушалары оттегін тасымалдайды?|Какие клетки крови переносят кислород?|Which blood cells transport oxygen?','Лейкоциттер|Лейкоциты|White blood cells','Эритроциттер|Эритроциты|Red blood cells','Тромбоциттер|Тромбоциты|Platelets',1],
+  ['Қай жануар сүтқоректі?|Какое животное относится к млекопитающим?|Which animal is a mammal?','Акула|Акула|Shark','Сазан|Сазан|Carp','Дельфин|Дельфин|Dolphin',2]],
+ 15:[
+  ['Ең үлкен мұхит қайсы?|Какой океан самый большой?|Which ocean is the largest?','Тынық|Тихий|Pacific','Атлант|Атлантический|Atlantic','Үнді|Индийский|Indian',0],
+  ['1:100 000 масштабында картадағы 3 см неше км?|Сколько км составляют 3 см на карте масштаба 1:100 000?|At 1:100,000 scale, how many km do 3 cm represent?',30,3,300,1],
+  ['Бастапқы меридианның бойлығы қандай?|Какова долгота нулевого меридиана?|What is the longitude of the prime meridian?','90°','180°','0°',2],
+  ['Сахара қай құрлықта орналасқан?|На каком материке находится Сахара?|On which continent is the Sahara?','Африка|Африка|Africa','Аустралия|Австралия|Australia','Еуразия|Евразия|Eurasia',0]],
+ 16:[
+  ['NaCl құрамындағы Na қай элемент?|Какой элемент обозначен Na в NaCl?|Which element is Na in NaCl?','Натрий|Натрий|Sodium','Азот|Азот|Nitrogen','Неон|Неон|Neon',0],
+  ['2H₂ + O₂ → ?H₂O',1,2,4,1],
+  ['O₂ молекуласының салыстырмалы молекулалық массасы қандай? (Ar(O) = 16)|Какова относительная молекулярная масса O₂ при Ar(O) = 16?|What is the relative molecular mass of O₂ if Ar(O) = 16?',8,16,32,2],
+  ['Қайсысы қышқыл?|Какая формула обозначает кислоту?|Which formula represents an acid?','H₂SO₄','NaOH','NaCl',0]]
+}
+const recentQuestions=new Map()
+function shuffle(values){
+ for(let i=values.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1))
+  ;[values[i],values[j]]=[values[j],values[i]]
+ }
+ return values
+}
+function drawQuestions(id){
+ const base=tests[id],bank=base.concat(extra[id]||[])
+ const key='caspian-practice-draw-v1-'+id
+ let last=recentQuestions.get(id)||[]
+ try{
+  const stored=JSON.parse(localStorage.getItem(key))
+  if(Array.isArray(stored)&&stored.length===base.length)last=stored
+ }catch{}
+ const indices=shuffle(bank.map((_,i)=>i).filter(i=>!last.includes(i))).slice(0,base.length)
+ recentQuestions.set(id,indices)
+ try{localStorage.setItem(key,JSON.stringify(indices))}catch{}
+ return indices.map(i=>{
+  const [prompt,a,b,c,correct]=bank[i]
+  const order=shuffle([0,1,2])
+  const local=x=>typeof x==='string'?tr(x):x
+  return [local(prompt),...order.map(j=>local([a,b,c][j])),order.indexOf(correct)]
+ })
+}
+
 const one=s=>document.querySelector(s),modal=one('dialog'),panel=one('#screen'),storeKey='caspian-daryn-practice-v1'
 const legacySubjects={
  3:tr('Химия және биология|Химия и биология|Chemistry & biology'),
@@ -158,7 +261,8 @@ one('#clear').onclick=()=>{if(confirm(tr('Тазалау керек пе?|Очи
 showHistory()
 document.querySelectorAll('.practice').forEach(btn=>btn.onclick=()=>{
  const i=Number(btn.dataset.test),form=el('form')
- tests[i].forEach(([q,...a],j)=>{
+ const questions=drawQuestions(i)
+ questions.forEach(([q,...a],j)=>{
   const group=el('fieldset');group.append(el('legend',(j+1)+'. '+q))
   a.slice(0,3).forEach((v,k)=>{
    const input=el('input'),label=el('label','','answer');input.type='radio';input.name='q'+j;input.value=k;input.required=true
@@ -168,12 +272,72 @@ document.querySelectorAll('.practice').forEach(btn=>btn.onclick=()=>{
  form.append(el('button',tr('Аяқтау|Завершить|Finish')))
  form.onsubmit=event=>{
   event.preventDefault()
-  const data=new FormData(form),score=tests[i].filter((q,j)=>Number(data.get('q'+j))===q[4]).length
+  const data=new FormData(form),score=questions.filter((q,j)=>Number(data.get('q'+j))===q[4]).length
   const r={i,score,day:new Date().toLocaleDateString('sv-SE')}
   results=[r,...results].slice(0,20);save();certificate(r)
  }
  openPanel(el('h2',subject(i)),form)
 })
+
+
+async function showBooks(body){
+ const materials=el('details'),summary=el('summary',tr('Олимпиада материалдары|Материалы олимпиад|Olympiad materials'))
+ materials.append(summary,...body.children)
+ const intro=el('p',tr('Ұлттық академиялық кітапхана мен ҚазҰЭК жинағы. Кітаптар жаңа бетте ашылады.|Подборка Национальной академической библиотеки и КазНЭБ. Книги откроются в новой вкладке.|National Academic Library and KazNEB collection. Books open in a new tab.'))
+ const external=(label,url)=>{
+  const a=el('a',label+' ↗','link')
+  a.href=url;a.target='_blank';a.rel='noopener noreferrer'
+  return a
+ }
+ const sources=el('div','','row')
+ sources.append(external('NABRK','https://old.nabrk.kz/kk'),external('KazNEB','https://kazneb.kz/kk'),external(tr('Түпнұсқа тізім|Исходный список|Original list'),'https://old.nabrk.kz/kk/page/100-en-tanymal-kitap'))
+ const list=el('div'),status=el('p',tr('Жүктелуде…|Загрузка…|Loading…'))
+ status.setAttribute('role','status')
+ body.replaceChildren(materials,el('h3',tr('100 ең танымал кітап|100 популярных книг|100 popular books')),intro,sources,status,list)
+ try{
+  const response=await fetch('data/books.json?v=1')
+  if(!response.ok)throw Error()
+  const {books}=await response.json()
+  const search=el('input')
+  search.type='search';search.placeholder=tr('Кітап немесе автор|Название или автор|Title or author')
+  search.setAttribute('aria-label',search.placeholder)
+  status.before(search)
+  const more=el('button',tr('Тағы көрсету|Показать ещё|Show more'))
+  body.append(more)
+  let rows,shown
+  function next(){
+   for(const [title,urls] of rows.slice(shown,shown+10)){
+    const card=el('article')
+    card.append(el('h3',title))
+    const links=urls.filter(url=>/^https:\/\/(?:old\.nabrk|kazneb)\.kz\//.test(url))
+    if(!links.length)card.append(el('p',tr('Тек каталогта|Только в каталоге|Catalogue only')+' · 2010 · Л 2018/74'))
+    else{
+     const read=external(tr('Оқу|Читать|Read'),links[0])
+     const actions=el('div','','row')
+     actions.append(read)
+     if(links.length>1){
+      const select=el('select')
+      select.setAttribute('aria-label',tr('Нұсқа|Версия|Version')+' · '+title)
+      links.forEach((url,i)=>select.append(new Option(tr('Нұсқа|Версия|Version')+' '+(i+1)+' · '+new URL(url).hostname,url)))
+      select.onchange=()=>read.href=select.value
+      actions.prepend(select)
+     }else actions.prepend(el('small',new URL(links[0]).hostname))
+     card.append(actions)
+    }
+    list.append(card)
+   }
+   shown=list.children.length
+   more.hidden=shown>=rows.length
+   status.textContent=tr('Табылды|Найдено|Matches')+' · '+rows.length+' / '+books.length
+  }
+  search.oninput=()=>{
+   rows=books.filter(([name])=>name.toLowerCase().includes(search.value.trim().toLowerCase()))
+   list.replaceChildren();shown=0;next()
+  }
+  more.onclick=next
+  search.oninput()
+ }catch{status.textContent=tr('Кітаптар тізімін жоғарыдағы сілтемеден ашыңыз.|Откройте список по ссылке выше.|Use the original list above.')}
+}
 
 const sections=new Map()
 function register(section,open){
@@ -194,7 +358,7 @@ for(const feed of feeds){
  const preview=el('p',tr('Жүктелуде…|Загрузка…|Loading…'),'summary')
  feed.hidden=true
  section.append(preview)
- loaded.then(()=>preview.textContent=feed.dataset.feed==='events'&&plans.length?tr('Күнді таңдап, іс-шараларды қараңыз|Выберите день для просмотра событий|Select a day to view events'):(feed.querySelector('h3')||feed).textContent)
+ loaded.then(()=>preview.textContent=feed.dataset.feed==='resources'?tr('100 кітап және олимпиада материалдары|100 книг и материалы олимпиад|100 books and olympiad materials'):feed.dataset.feed==='events'&&plans.length?tr('Күнді таңдап, іс-шараларды қараңыз|Выберите день для просмотра событий|Select a day to view events'):(feed.querySelector('h3')||feed).textContent)
  register(section,()=>{
   const body=el('div',preview.textContent,'entries')
   openPanel(el('h2',title),body)
@@ -202,6 +366,7 @@ for(const feed of feeds){
    body.replaceChildren(...Array.from(feed.children,node=>node.cloneNode(true)))
    if(feed.dataset.feed==='events'&&plans.length)calendar(body,true)
    if(feed.dataset.feed==='results')resultSearch(body)
+   if(feed.dataset.feed==='resources')showBooks(body)
   })
  })
 }
