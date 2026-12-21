@@ -222,9 +222,9 @@ function calendar(body){
  bar.append(prev,title,next)
  function draw(){
   const year=month.getFullYear(),m=month.getMonth()
-  title.textContent=month.toLocaleDateString(locale,{month:'long',year:'numeric'})
+  title.textContent=lang===0?'Қаңтар Ақпан Наурыз Сәуір Мамыр Маусым Шілде Тамыз Қыркүйек Қазан Қараша Желтоқсан'.split(' ')[m]+' '+year:month.toLocaleDateString(locale,{month:'long',year:'numeric'})
   grid.replaceChildren()
-  for(let i=0;i<7;i++)grid.append(el('small',new Date(2024,0,1+i).toLocaleDateString(locale,{weekday:'short'})))
+  for(let i=0;i<7;i++)grid.append(el('small',lang===0?'Дс Сс Ср Бс Жм Сб Жс'.split(' ')[i]:new Date(2024,0,1+i).toLocaleDateString(locale,{weekday:'short'})))
   const prefix=year+'-'+String(m+1).padStart(2,'0')+'-'
   const items=articles.filter(a=>a.querySelector('small')?.textContent.startsWith(prefix))
   const all=()=>agenda.replaceChildren(...(items.length?items:[el('p',tr('Бұл айға іс-шара жарияланған жоқ.|На этот месяц мероприятий пока нет.|No events published for this month.'))]))
