@@ -1,0 +1,96 @@
+/* Caspian Daryn · Mangystau */
+@media screen {
+ :root {
+  --navy:#082b50; --navy-dark:#061e3a; --blue:#10548c; --blue-dark:#083e66;
+  --paper:#eef7fa; --gold:#ffcf76; --soft-blue:#e3f4f4; --line:#cddfe6;
+  --radius:18px; --muted:#405c71; --sea:#006e75;
+  --lift:0 10px 28px -14px #07385f35;
+ }
+ body {
+  background:radial-gradient(ellipse 64% 630px at 2% 280px,#b6e5e7a8,transparent),
+   radial-gradient(ellipse 54% 650px at 100% 60px,#ffeac07a,transparent),
+   linear-gradient(#f1f8fc,#ecf7f7 48%,#f5f9fc 90%,#ddf3f5);
+  isolation:isolate; position:relative;
+ }
+ body::before,body::after {content:"";position:absolute;pointer-events:none;z-index:-1;inset:0}
+ body::before {background:url("tide.svg") center top / max(100%,1050px) auto repeat-y;opacity:.68}
+ body::after {
+  background:url("ornament.svg") left 6px top / 36px 72px repeat-y,
+             url("ornament.svg") right 6px top / 36px 72px repeat-y;
+  opacity:.23;
+ }
+ header {border:0;box-shadow:0 4px 20px #0737530d;position:relative}
+ header::after {content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,#0e3a64,#00a3aa 35%,#efd096 55%,#009299 75%,#0e3a64)}
+ header .btn,.practice {background:linear-gradient(115deg,#0b3763,#09587a)}
+ header .btn:hover,.practice:hover {background:#006e75}
+ header nav a:hover,.directory a:hover {color:var(--sea);text-decoration:none}
+ .lang.active {background:#073858;color:white}
+ .hero {
+  isolation:isolate;position:relative;overflow:hidden;gap:0;padding:0;
+  background:linear-gradient(117deg,#061e3c 5%,#0b3b62 50%,#007b84);
+  border-radius:24px;box-shadow:0 16px 35px -18px #032b5090;
+ }
+ .hero-copy{position:relative;isolation:isolate;padding:clamp(30px,4vw,58px) clamp(24px,3vw,45px) clamp(68px,6.5vw,98px)}
+ .hero-copy::before,.hero-copy::after{position:absolute;pointer-events:none;content:"";z-index:-1}
+ .hero-copy::before{inset:0;background:radial-gradient(ellipse at 100% 100%,#00a39f72,transparent 67%),url("ornament.svg") right 5% top / 40px 80px repeat-y;opacity:.48}
+ .hero-copy::after{inset:auto -16% -1px 0;height:clamp(66px,6.2vw,95px);background:url("coast.svg") center bottom / 100% 100% no-repeat}
+ .hero img{border-radius:0;mask-image:linear-gradient(90deg,transparent,#000 17%)}
+ .hero-topic {order:-1;margin:0 0 18px;display:flex;align-items:center;gap:11px;color:#9aede5;font-size:14px;letter-spacing:.07em;text-transform:uppercase}
+ .hero-topic::before{content:"";width:30px;height:2px;background:var(--gold);flex:none}
+ .hero p:not(.hero-topic){margin-top:18px;color:#edf8ff}
+ .hero .gold{box-shadow:0 6px 18px #0002}
+ .quick,.planner:not(.compact),.directory,.two section,[data-category],#guide,#my-results {box-shadow:var(--lift);border-color:#c9dfe5}
+ .quick{padding:9px;margin-top:20px}
+ .quick i{color:var(--sea);background:var(--soft-blue);padding:10px;border-radius:13px}
+ .quick a{padding:12px 16px;color:var(--navy)}
+ .quick a:hover i{background:#086b74;color:white}
+ .datebox{background:linear-gradient(145deg,#082547,#0a3c5e 62%,#006e78)}
+ .datebox .dates button,.datebox .month button{background:#ffffff21}
+ .datebox .dates button:hover,.datebox .dates button[aria-pressed=true]{background:var(--gold);color:var(--navy)}
+ .planner:not(.compact) .datebox{background:url("coast.svg") center bottom/100% 72px no-repeat,linear-gradient(145deg,#082547,#0a3c5e 62%,#006e78);padding-bottom:84px}
+ .agenda h2,.library h2,#exams h2{color:var(--navy);display:flex;align-items:center;gap:13px}
+ .agenda h2::before,.library h2::before,#exams h2::before{content:"";width:5px;height:1em;border-radius:5px;background:linear-gradient(#008b95 68%,#e3ac48 68%);flex:none}
+ .icon{color:var(--sea);background:#e4f6f4;min-width:44px;min-height:44px;border-radius:12px;padding:6px}
+ [data-category="2"] .icon{background:#e6eefc;color:#184580}
+ [data-category="3"] .icon{background:#fff4d9;color:#825311}
+ .section-trigger::after{border-color:#087d85}
+ .two section:hover,[data-category]:hover,.interactive:focus-within{border-color:#66b9ba;box-shadow:0 12px 26px -15px #00626663}
+ .directory{border-top:4px solid #087d85}
+ .directory a:hover{background:#e3f5f4}
+ dialog::backdrop{background:#041932ae;backdrop-filter:blur(5px)}
+ footer.wrap{width:100%;text-align:center;padding:32px 18px clamp(96px,14vw,230px);border:none;color:var(--navy);background:url("coast.svg") center bottom/100% clamp(86px,13vw,215px) no-repeat;font-weight:700}
+ @media(min-width:981px) and (max-width:1340px){body::after{background-size:22px 44px;background-position:left 4px top,right 4px top}}
+ @media(max-width:980px){
+  body::after{background-size:15px 30px;background-position:left 2px top,right 2px top}
+  .hero-copy{padding:28px 24px 70px}
+  .hero-topic{font-size:12px}
+ }
+ @media(max-width:710px){
+  body::after{background-size:11px 22px;opacity:.18}
+  body::before{opacity:.42}
+  .hero{border-radius:18px}
+  .hero img{mask-image:linear-gradient(0deg,transparent,#000 22%);aspect-ratio:16/9}
+  .hero-copy{padding:12px 21px 74px}
+  .hero-copy::after{right:0}
+  .hero-topic{margin-bottom:12px}
+  .quick{padding:4px}
+  .quick a{padding:13px 7px;gap:6px;font-size:13px}
+  .quick i{padding:5px;border-radius:9px}
+  .quick i svg{width:18px;height:18px}
+  .quick a>svg{display:none}
+  .icon{min-width:32px;min-height:34px;font-size:18px}
+  .planner:not(.compact) .datebox{padding-bottom:58px;background-size:100% 52px,cover}
+ }
+ @media(prefers-reduced-motion:no-preference){
+  .hero-copy{animation:rise .5s ease-out}
+  .hero-copy::after{animation:sunrise 8s ease-in-out infinite alternate}
+  .quick i,.quick a>svg,.interactive,[data-category],.btn,.practice{transition:transform .22s ease,box-shadow .22s ease,background-color .22s ease}
+  dialog[open]{animation:rise .18s ease-out}
+  @media(hover:hover){
+   .quick a:hover>svg{transform:translateX(3px)}
+   .interactive:hover,[data-category]:hover,.btn:hover,.practice:hover{transform:translateY(-3px)}
+  }
+ }
+}
+@keyframes rise{from{transform:translateY(8px);opacity:.45}to{transform:translateY(0);opacity:1}}
+@keyframes sunrise{from{opacity:.78}to{opacity:1}}

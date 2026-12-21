@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 96" fill="none" >
+<g stroke="#168792" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<path id="horn" d="M24 0V10L12 22C-1 35 9 46 16 42C23 38 18 29 13 34M24 21L19 26Q29 36 17 48"/>
+<use href="#horn" transform="translate(48 0) scale(-1 1)"/>
+<use href="#horn" transform="translate(0 96) scale(1 -1)"/>
+<use href="#horn" transform="translate(48 96) scale(-1 -1)"/>
+</g><path fill="#c39032" d="M24 39L30 48 24 57 18 48Z"/>
+</svg>
