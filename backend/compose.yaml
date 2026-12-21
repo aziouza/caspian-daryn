@@ -3,13 +3,15 @@ services:
     image: postgres:16
     environment:
       POSTGRES_DB: caspian
-      POSTGRES_USER: caspian
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a strong URL-safe password}
+      POSTGRES_USER: caspian_owner
+      POSTGRES_PASSWORD: ${POSTGRES_OWNER_PASSWORD:?set separate strong owner password}
+      APP_DB_PASSWORD: ${POSTGRES_PASSWORD:?set a strong URL-safe app password}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./postgres/01-app-role.sh:/docker-entrypoint-initdb.d/01-app-role.sh:ro
     networks: [private]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U caspian -d caspian"]
+      test: ["CMD-SHELL", "pg_isready -U caspian_owner -d caspian"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -21,7 +23,7 @@ services:
     environment:
       APP_ENV: production
       APP_ORIGIN: ${APP_ORIGIN:?set the real HTTPS origin}
-      DATABASE_URL: postgresql://caspian:${POSTGRES_PASSWORD}@db:5432/caspian
+      DATABASE_URL: postgresql://caspian_app:${POSTGRES_PASSWORD}@db:5432/caspian
     ports: ["127.0.0.1:8000:8000"]
     networks: [private]
     depends_on:

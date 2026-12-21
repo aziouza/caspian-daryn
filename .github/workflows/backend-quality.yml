@@ -46,6 +46,15 @@ jobs:
         run: python -m playwright install --with-deps chromium
       - name: Staff and verification browser smoke test
         run: python tests/browser_flow.py
-      - name: Build server container
-        run: docker build -f backend/Dockerfile .
-        working-directory: .
+      - name: Docker Compose deployment smoke test
+        env:
+          APP_ORIGIN: https://synthetic.example
+          POSTGRES_OWNER_PASSWORD: ci_owner_synthetic_only
+          POSTGRES_PASSWORD: ci_app_synthetic_only
+        run: |
+          trap 'docker compose down -v' EXIT
+          docker compose up -d --build
+          curl --retry 30 --retry-delay 2 --retry-connrefused --fail http://127.0.0.1:8000/health
+          test "$(docker compose exec -T db psql -U caspian_owner -d caspian -Atc "SELECT rolsuper FROM pg_roles WHERE rolname='caspian_app'")" = f
+          test -z "$(docker compose port db 5432 2>/dev/null || true)"
+          echo "PASS: production container health, non-superuser app role, no public database port"
