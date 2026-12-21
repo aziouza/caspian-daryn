@@ -77,6 +77,20 @@
       "description": "Бір есепті екі тәсілмен шығар. Әр қадамды негіздеп, шешімдерді салыстыр.|Реши задачу двумя способами. Обоснуй каждый шаг и сравни решения.|Solve one problem in two ways. Justify each step and compare the solutions.",
       "date": "",
       "link": ""
+    },
+    {
+      "id": "cd-contests-5",
+      "title": "Президенттік олимпиада|Президентская олимпиада|Presidential Olympiad",
+      "description": "«Дарын» орталығының материалдары. Құжатты ашқанда оқу жылы мен кезеңін тексеріңіз.|Материалы центра «Дарын». При выборе документа проверьте учебный год и этап.|Materials from Daryn. Check the school year and competition stage when choosing a document.",
+      "date": "",
+      "link": "https://daryn.kz/po-kz/"
+    },
+    {
+      "id": "cd-contests-6",
+      "title": "Лингвистика олимпиадасы · 9–11 (12) сыныптар|Олимпиада по лингвистике · 9–11 (12) классы|Linguistics Olympiad · Grades 9–11 (12)",
+      "description": "«Дарын» орталығының материалдары. Құжатты ашқанда оқу жылы мен кезеңін тексеріңіз.|Материалы центра «Дарын». При выборе документа проверьте учебный год и этап.|Materials from Daryn. Check the school year and competition stage when choosing a document.",
+      "date": "",
+      "link": "https://daryn.kz/resp-ol-lingvist-kz/"
     }
   ],
   "science": [
@@ -93,6 +107,27 @@
       "description": "Мектепте бір аптада қанша қағаз жұмсалатынын есепте. Үнемдеу тәсілін сынап, келесі аптамен салыстыр.|Измерь расход бумаги в школе за неделю. Попробуй способ экономии и сравни результаты через неделю.|Measure paper use at school for one week. Try a saving measure and compare the following week.",
       "date": "",
       "link": ""
+    },
+    {
+      "id": "cd-science-3",
+      "title": "Республикалық ғылыми жобалар конкурсы|Республиканский конкурс научных проектов|National research project competition",
+      "description": "«Дарын» орталығының материалдары. Құжатты ашқанда оқу жылы мен кезеңін тексеріңіз.|Материалы центра «Дарын». При выборе документа проверьте учебный год и этап.|Materials from Daryn. Check the school year and competition stage when choosing a document.",
+      "date": "",
+      "link": "https://daryn.kz/rknp-kz/"
+    },
+    {
+      "id": "cd-science-4",
+      "title": "«Зерде» · 2–7 сыныптар|«Зерде» · 2–7 классы|Zerde · Grades 2–7",
+      "description": "«Дарын» орталығының материалдары. Құжатты ашқанда оқу жылы мен кезеңін тексеріңіз.|Материалы центра «Дарын». При выборе документа проверьте учебный год и этап.|Materials from Daryn. Check the school year and competition stage when choosing a document.",
+      "date": "",
+      "link": "https://daryn.kz/zerde-kz/"
+    },
+    {
+      "id": "cd-science-5",
+      "title": "ProEco · 5–8 сыныптар|ProEco · 5–8 классы|ProEco · Grades 5–8",
+      "description": "«Дарын» орталығының материалдары. Құжатты ашқанда оқу жылы мен кезеңін тексеріңіз.|Материалы центра «Дарын». При выборе документа проверьте учебный год и этап.|Materials from Daryn. Check the school year and competition stage when choosing a document.",
+      "date": "",
+      "link": "https://daryn.kz/pro-eco-kz/"
     }
   ],
   "arts": [
@@ -173,6 +208,13 @@
       "description": "Мектептің бағытын, оқыту тілін және қабылдау мерзімін салыстырыңыз. Құжаттар тізімін мектептен нақтылаңыз.|Сравните профиль, язык обучения и сроки приёма. Уточните список документов в школе.|Compare specialisms, teaching languages and application dates. Confirm required documents with the school.",
       "date": "",
       "link": ""
+    },
+    {
+      "id": "cd-schools-2",
+      "title": "Мамандандырылған мектепке қабылдау|Поступление в специализированную школу|Specialised school admissions",
+      "description": "Қабылдау порталы арқылы мектепті, сыныпты және құжат тапсыру мерзімін тексеріңіз.|На портале приёма проверьте школу, класс и сроки подачи документов.|Check the school, entry grade and application dates on the admissions portal.",
+      "date": "",
+      "link": "https://qabyldau.daryn.kz/"
     }
   ],
   "ability": [
@@ -266,6 +308,93 @@
       "description": "Республикалық олимпиада материалдары|Материалы республиканской олимпиады|National olympiad materials",
       "link": "https://daryn.kz/aul-olimp-kz/",
       "date": ""
+    }
+  ],
+  "rules": [
+    {
+      "id": "cd-rules-1",
+      "title": "Оқушыларға арналған ережелер|Положения для школьников|Rules for students",
+      "description": "Жарыстың атауын, оқу жылын және кезеңін салыстырыңыз. Қай сыныптар қатысатынын, қандай құралдарға рұқсат берілетінін және апелляция мерзімін ережеден қараңыз.|Сверьте название, учебный год и этап. Найдите в положении допущенные классы, разрешённые материалы и срок подачи апелляции.|Check the competition name, school year and stage. Look up eligible grades, permitted materials and the appeal deadline in the rules.",
+      "date": "",
+      "link": "https://daryn.kz/pravila-i-polozhenie-meropriyatii-kz/"
+    },
+    {
+      "id": "cd-rules-2",
+      "title": "Педагогтерге арналған байқаулар|Конкурсы для педагогов|Teacher competitions",
+      "description": "Байқау ережесінен жұмыс форматын, бағалау өлшемдерін және жіберу тәсілін тексеріңіз.|Уточните формат работы, критерии оценки и способ отправки в положении конкурса.|Check the entry format, judging criteria and submission instructions in the competition rules.",
+      "date": "",
+      "link": "https://daryn.kz/%D0%BC%D2%B1%D2%93%D0%B0%D0%BB%D1%96%D0%BC%D0%B4%D0%B5%D1%80%D0%B3%D0%B5-%D0%B0%D1%80%D0%BD%D0%B0%D0%BB%D2%93%D0%B0%D0%BD-%D0%BE%D0%BB%D0%B8%D0%BC%D0%BF%D0%B8%D0%B0%D0%B4%D0%B0%D0%BB%D0%B0%D1%80/"
+    }
+  ],
+  "training": [
+    {
+      "id": "cd-training-1",
+      "title": "Жиындар және халықаралық олимпиадалар|Сборы и международные олимпиады|Camps and international olympiads",
+      "description": "Пәніңізге қатысты хабарламаны ашып, іріктеу шарттары мен жиын өтетін орынды тексеріңіз. Қатысуыңызды мектеп үйлестірушісімен нақтылаңыз.|Откройте объявление по вашему предмету. Уточните условия отбора и место проведения, затем подтвердите участие у школьного координатора.|Find the notice for your subject. Check the selection criteria and venue, then confirm participation with your school coordinator.",
+      "date": "",
+      "link": "https://daryn.kz/uchebno-trenirovochnye-sbory-kz/"
+    },
+    {
+      "id": "cd-training-2",
+      "title": "Олимпиада резерві үшін апталық жоспар|Неделя подготовки олимпийского резерва|A week of olympiad practice",
+      "description": "Дүйсенбіде уақыт белгілеп, үш есеп шығарыңыз. Сәрсенбіде бір қатені талдап, басқа шешім іздеңіз. Жұмада ұқсас есепті көмексіз шығарып, шешіміңізді түсіндіріңіз.|В понедельник решите три задачи на время. В среду разберите одну ошибку и найдите другой способ решения. В пятницу самостоятельно решите похожую задачу и объясните ход решения.|On Monday, time yourself solving three problems. On Wednesday, analyse one mistake and try another approach. On Friday, solve a similar problem independently and explain your reasoning.",
+      "date": "",
+      "link": ""
+    }
+  ],
+  "robotics": [
+    {
+      "id": "cd-robotics-1",
+      "title": "Мамандандырылған мектептерге арналған роботтар фестивалі|Фестиваль роботов для специализированных школ|Robot festival for specialised schools",
+      "description": "Команда жинамас бұрын ұйымдастырушының хабарламасынан қатысу шарттарын, жас санатын және техникалық талаптарды қараңыз.|Перед набором команды проверьте условия участия, возрастную категорию и технические требования в объявлении организатора.|Before forming a team, check eligibility, age groups and technical requirements in the organiser’s notice.",
+      "date": "",
+      "link": "https://daryn.kz/kk/festival-robotov-kz/"
+    },
+    {
+      "id": "cd-robotics-2",
+      "title": "Практикум · 1 метрге дәл тоқтау|Практикум · Остановка на отметке 1 м|Workshop · Stop at one metre",
+      "description": "Еденге бастапқы сызық пен 1 метрлік межені белгілеңіз. Роботты үш рет жүргізіп, межеден ауытқуын сантиметрмен жазыңыз. Жылдамдықты ғана өзгертіп, нәтижелерді салыстырыңыз.|Отметьте старт и финиш на расстоянии метра. Проведите три заезда и запишите отклонение от финиша в сантиметрах. Измените только скорость и сравните результаты.|Mark a start line and a finish line one metre apart. Run the robot three times and record the distance from the target in centimetres. Change only the speed and compare the results.",
+      "date": "",
+      "link": ""
+    }
+  ],
+  "workshops": [
+    {
+      "id": "cd-workshops-1",
+      "title": "Мұғалімдерге арналған семинар жоспары|План семинара для педагогов|Teacher workshop plan",
+      "description": "30 минуттық сабақ үлгісі. Алғашқы 5 минутта бір есепті таңдаңыз. 15 минутта топтар екі шешімді салыстырсын. Соңғы 10 минутта бағалау өлшемдерін бірлесіп жазыңыз.|Пример занятия на 30 минут. За 5 минут выберите задачу, за 15 минут сравните два решения в группах. Последние 10 минут посвятите общим критериям оценки.|A 30-minute session. Choose a problem in five minutes, spend 15 minutes comparing two solutions in groups and use the final ten minutes to agree on assessment criteria.",
+      "date": "",
+      "link": ""
+    },
+    {
+      "id": "cd-workshops-2",
+      "title": "Зерттеуді үш минутта таныстыру|Как представить исследование за три минуты|A three-minute research talk",
+      "description": "Бірінші минутта зерттеу сұрағын, екінші минутта әдіс пен бір нәтижені, соңында қорытынды мен зерттеу шектеулерін түсіндіріңіз.|В первую минуту сформулируйте вопрос, во вторую покажите метод и один результат. Завершите выводом и ограничениями исследования.|Use the first minute for your question, the second for your method and one finding, and the last for your conclusion and limitations.",
+      "date": "",
+      "link": ""
+    }
+  ],
+  "faq": [
+    {
+      "id": "cd-faq-1",
+      "title": "Сынақ тесті олимпиадаға тіркей ме?|Пробный тест регистрирует на олимпиаду?|Does a practice test register me?",
+      "description": "Жоқ. Өтінімді ұйымдастырушы көрсеткен арна арқылы бөлек жіберіңіз.|Нет. Подайте заявку отдельно по инструкции организатора.|No. Apply separately using the organiser’s instructions.",
+      "date": "",
+      "link": ""
+    },
+    {
+      "id": "cd-faq-2",
+      "title": "Нәтижем қайда сақталады?|Где найти мой результат?|Where is my score?",
+      "description": "Соңғы 20 сынақ нәтижесі осы браузердің «Нәтижелерім» бөлімінде сақталады. Ресми хаттамаларды «Жария нәтижелер» бөлімінен іздеңіз.|Последние 20 пробных результатов доступны в этом браузере в разделе «Мои результаты». Официальные протоколы ищите в разделе публичных результатов.|Find the last 20 practice scores in My results on this browser. Check Public results for published competition protocols.",
+      "date": "",
+      "link": ""
+    },
+    {
+      "id": "cd-faq-3",
+      "title": "Ұпаймен келіспесем не істеймін?|Как оспорить баллы?|How do I appeal a score?",
+      "description": "Өз кезеңіңіздің ережесінен апелляция мерзімі мен беру тәсілін қараңыз. Тапсырма нөмірін және бағалау өлшеміне сүйенген дәлеліңізді дайындаңыз.|Проверьте срок и порядок апелляции для своего этапа. Укажите номер задания и обоснуйте возражение по критериям оценивания.|Check the appeal procedure and deadline for your stage. Identify the question and explain your objection using the marking criteria.",
+      "date": "",
+      "link": ""
     }
   ]
 }

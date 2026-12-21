@@ -46,8 +46,8 @@ async function loadContent(){
    if(/^documents\/[a-zA-Z0-9._-]+\.pdf$/.test(item.link)){
     const pdf=el('a','PDF','link');pdf.href=item.link;card.append(pdf)
    }
-   if(key==='resources'&&/^https:\/\/daryn\.kz\/[a-z0-9-]+\/$/.test(item.link)){
-    const source=el('a','Daryn.kz ↗','link')
+   if(/^https:\/\/daryn\.kz\/(?:kk\/)?[a-zA-Z0-9%-]+\/$/.test(item.link)||item.link==='https://qabyldau.daryn.kz/'){
+    const source=el('a',new URL(item.link).hostname+' ↗','link')
     source.href=item.link;source.target='_blank';source.rel='noopener noreferrer';card.append(source)
    }
    node.append(card)
@@ -251,3 +251,20 @@ function calendar(body){
  next.onclick=()=>{month.setMonth(month.getMonth()+1);draw()}
  body.replaceChildren(bar,grid,agenda,...articles.filter(a=>!a.querySelector('small')));draw()
 }
+
+const topic=one('#topic')
+function findTopics(){
+ const query=topic.value.trim().toLowerCase()
+ let count=0
+ for(const feed of feeds){
+  const card=feed.parentElement
+  const match=[card.querySelector('h2'),...feed.querySelectorAll('h3,.copy')].some(n=>n.textContent.toLowerCase().includes(query))
+  card.hidden=!match
+  one('.directory a[href="#'+card.id+'"]').hidden=!match
+  if(match)count++
+ }
+ one('.information-layout').hidden=!count
+ one('#matches').textContent=count?count+' / '+feeds.length:tr('Бөлім табылмады|Разделы не найдены|No sections found')
+}
+topic.addEventListener('input',findTopics)
+loaded.then(findTopics)

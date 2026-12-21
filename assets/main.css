@@ -255,3 +255,7 @@ dialog {overscroll-behavior:contain}
 .entries input{width:100%;margin:0 0 16px;min-width:0}
 .entries a{display:inline-block;margin:0 0 8px}
 @media(max-width:710px){.logo img{width:35px;height:41px}.shortcuts{gap:6px}.shortcuts a{font-size:13px;padding:8px}.month{gap:4px}.month strong{font-size:14px}}
+
+.topic-search{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.topic-search input{flex:1 1 240px;min-width:0;max-width:100%;background:white}
+.topic-search output{color:var(--blue-dark);font-weight:700}

@@ -15,7 +15,12 @@ with sync_playwright() as p:
   assert page.locator('.practice').count()==6
   assert page.locator('.hero img').evaluate('e=>e.naturalWidth')>0
   assert page.locator('.logo img').evaluate('e=>e.naturalWidth')==640
-  assert page.locator('.section-trigger').count()==27
+  assert page.locator('.section-trigger').count()==32
+  page.fill('#topic','ProEco')
+  assert page.locator('.directory a:visible').count()==1
+  assert page.is_visible('#science')
+  page.fill('#topic','')
+  assert page.locator('.directory a:visible').count()==30
   for link in page.locator('.directory a').all():
    key=link.get_attribute('href')
    for control in (link,page.locator(key+' .section-trigger')):
