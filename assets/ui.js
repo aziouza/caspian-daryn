@@ -3,8 +3,11 @@ let category='0'
 function filter(){
  let n=0
  for(const card of document.querySelectorAll('[data-category]')){
-  card.hidden=(category!=='0' && category!==card.dataset.category)||!card.textContent.toLowerCase().includes(search.value.trim().toLowerCase())
+  card.hidden=(category!=='0' && category!==card.dataset.category)||!card.querySelector("h3").textContent.toLowerCase().includes(search.value.trim().toLowerCase())
   if(!card.hidden)n++
+ }
+ for(const track of document.querySelectorAll('[data-track]')){
+  track.hidden=!track.querySelector('[data-category]:not([hidden])')
  }
  document.querySelector('#empty').hidden=n>0
 }
@@ -68,8 +71,58 @@ const tests=[
  [[tr('Қазақстан қай жылы тәуелсіздігін жариялады?|В каком году Казахстан провозгласил независимость?|In which year did Kazakhstan declare independence?'),1986,1991,1995,1],
   [tr('Ақтау қай теңіздің жағасында орналасқан?|На берегу какого моря расположен Актау?|Which sea borders Aktau?'),tr('Арал|Аральское|Aral'),tr('Қара|Чёрное|Black'),tr('Каспий|Каспийское|Caspian'),2]]
 ]
+// Keep the original indices for previously saved scores, including combined subjects.
+tests[6]=[
+ ['If I ___ you, I would take the train.','am','were','will be',1],
+ ['She has lived in Aktau ___ 2020.','for','during','since',2]
+]
+tests[7]=[
+ ['В каком слове пишется буква «и»?','ж…знь','ч…до','ч…шка',0],
+ ['Выберите верную форму: «Мы подошли к …».','школу','школе','школой',1]
+]
+tests[8]=[
+ ['Қай сөз туынды зат есім?','Тау','Бала','Балықшы',2],
+ tests[4][1]
+]
+tests[9]=[
+ tests[5][0],
+ [tr('Қазақ хандығының негізін қалаған хандар кімдер?|Кто основал Казахское ханство?|Who founded the Kazakh Khanate?'),tr('Керей мен Жәнібек|Керей и Жанибек|Kerei and Zhanibek'),tr('Қасым мен Хақназар|Касым и Хакназар|Kasym and Haknazar'),tr('Есім мен Тәуке|Есим и Тауке|Esim and Tauke'),0]
+]
+tests[10]=[
+ [tr('Мемлекеттің негізгі заңы қалай аталады?|Как называется основной закон государства?|What is the fundamental law of a state called?'),tr('Жарлық|Указ|Decree'),tr('Шарт|Договор|Contract'),tr('Конституция|Конституция|Constitution'),2],
+ [tr('Сот төрелігін қай орган жүзеге асырады?|Какой орган осуществляет правосудие?|Which body administers justice?'),tr('Сот|Суд|Court'),tr('Парламент|Парламент|Parliament'),tr('Үкімет|Правительство|Government'),0]
+]
+tests[11]=[
+ ['Ich fahre mit ___ Bus zur Schule.','den','dem','der',1],
+ ['Gestern ___ wir ins Kino gegangen.','sind','haben','werden',0]
+]
+tests[12]=[
+ ['«Кітап» сөзінің көпше түрін табыңыз.','Кітапты','Кітапқа','Кітаптар',2],
+ ['Сөйлемді толықтырыңыз: «Мен мектепке күнде …».','барамын','барасың','барады',0]
+]
+tests[13]=[
+ ['Nous ___ à la bibliothèque.','allez','allons','vont',1],
+ ['Marie est ___ à Paris hier.','arrivé','arrivés','arrivée',2]
+]
+tests[14]=[
+ tests[3][1],
+ [tr('Өсімдік жасушасында фотосинтез қай органоидта жүреді?|В каком органоиде растительной клетки происходит фотосинтез?|Where does photosynthesis occur in a plant cell?'),tr('Ядрода|В ядре|Nucleus'),tr('Хлоропласта|В хлоропласте|Chloroplast'),tr('Рибосомада|В рибосоме|Ribosome'),1]
+]
+tests[15]=[
+ tests[5][1],
+ [tr('Экватордың географиялық ендігі қанша?|Какова географическая широта экватора?|What is the latitude of the equator?'),'0°','45°','90°',0]
+]
+tests[16]=[
+ tests[3][0],
+ [tr('Бір H₂SO₄ молекуласында барлығы неше атом бар?|Сколько всего атомов в одной молекуле H₂SO₄?|How many atoms are in one molecule of H₂SO₄?'),4,6,7,2]
+]
 const one=s=>document.querySelector(s),modal=one('dialog'),panel=one('#screen'),storeKey='caspian-daryn-practice-v1'
-const subject=i=>document.querySelectorAll('[data-category] h3')[i].textContent
+const legacySubjects={
+ 3:tr('Химия және биология|Химия и биология|Chemistry & biology'),
+ 4:tr('Тілдер және әдебиет|Языки и литература|Languages & literature'),
+ 5:tr('Тарих және география|История и география|History & geography')
+}
+const subject=i=>legacySubjects[i]??one('[data-test="'+i+'"]').closest('article').querySelector('h3').textContent
 let results=[]
 try{results=JSON.parse(localStorage.getItem(storeKey)||'[]').filter(r=>Number.isInteger(r.i)&&tests[r.i]&&Number.isInteger(r.score)&&typeof r.day==='string').slice(0,20)}catch{}
 function save(){
