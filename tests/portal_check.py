@@ -1,0 +1,53 @@
+"""Offline smoke test. Run with Python 3.11+ from a repository checkout."""
+import json
+import tomllib
+from datetime import date
+from html.parser import HTMLParser
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+roles = set("frontend-dev a11y-expert i18n-expert qa-engineer seo-specialist code-reviewer".split())
+for role in sorted(roles):
+    path = root / ".codex" / "agents" / (role + ".toml")
+    config = tomllib.loads(path.read_text(encoding="utf-8"))
+    assert config["name"] == role and all(config[k].strip() for k in ("description", "developer_instructions")), role
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids, self.feeds, self.links, self.tests = [], [], [], []
+        self.lang = None
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "html":
+            self.lang = a.get("lang")
+        for key, items in (("id", self.ids), ("data-feed", self.feeds), ("data-test", self.tests)):
+            if key in a:
+                items.append(a[key])
+        if tag == "a":
+            self.links.append(a.get("href", ""))
+
+data = json.loads((root / "data/content.json").read_text(encoding="utf-8"))
+for section, rows in data.items():
+    for i, row in enumerate(rows):
+        for field in ("title", "description", "venue"):
+            value = row.get(field, "")
+            if "|" in value:
+                parts = value.split("|")
+                assert len(parts) == 3 and all(x.strip() for x in parts), (section, i, field)
+for event in data["events"]:
+    assert date.fromisoformat(event["date"]) <= date.fromisoformat(event.get("endDate") or event["date"])
+for file, lang in (("index.html", "kk"), ("ru.html", "ru"), ("en.html", "en")):
+    page = Page()
+    page.feed((root / file).read_text(encoding="utf-8"))
+    assert page.lang == lang and len(set(page.ids)) == len(page.ids), file
+    assert sorted(page.feeds) == sorted(data), file
+    assert sorted(page.tests) == list("012345"), file
+    for link in page.links:
+        if link.startswith("#") and len(link) > 1:
+            assert link[1:] in page.ids, (file, link)
+        assert not link.startswith(("admin/", "certificates/")), file
+for staff in ("admin/index.html", "admin/editor.js", "certificates/index.html", "certificates/admin.js"):
+    assert not (root / staff).exists(), staff
+print(f"PASS: {len(roles)} agent profiles, 3 locales, {len(data)} sections, {len(data['events'])} events")
