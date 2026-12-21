@@ -183,5 +183,89 @@
       "date": "",
       "link": ""
     }
+  ],
+  "parents": [
+    {
+      "id": "parents",
+      "title": "Балаға бағыт таңдауға қалай көмектесуге болады?|Как помочь ребёнку выбрать направление?|How can I help my child choose a subject?",
+      "description": "Балаңызға екі пәннен қысқа сынақ ұсынып, қай тапсырма қызық болғанын сұраңыз. Бірге апталық мақсат қойыңыз. Қатысу мерзімі мен шарттарын мектептен нақтылаңыз.|Предложите ребёнку попробовать два предмета и обсудите, какие задачи ему понравились. Вместе поставьте цель на неделю. Уточните в школе сроки и условия участия.|Try two short subject tests together and ask which problems your child enjoyed. Choose one goal for the week. Check dates and entry requirements with the school.",
+      "date": "",
+      "link": ""
+    }
+  ],
+  "apply": [
+    {
+      "id": "apply",
+      "title": "Өтінім берер алдында|Перед подачей заявки|Before you apply",
+      "description": "1. Байқау ережесінен сыныбыңыз бен кезеңді тексеріңіз.\n2. Мерзімін, қажетті құжаттарды және өтінім беру жолын анықтаңыз.\n3. Ұйымдастырушы көрсеткен арна арқылы өтінім беріп, растауды сақтаңыз.\nБұл портал өтінім қабылдамайды.|1. Проверьте класс и этап в положении конкурса.\n2. Уточните срок, список документов и способ подачи.\n3. Подайте заявку через указанный организатором канал и сохраните подтверждение.\nЭтот портал не принимает заявки.|1. Check your grade and competition stage in the rules.\n2. Confirm the deadline, documents and submission method.\n3. Apply through the channel listed by the organiser and save the confirmation.\nThis portal does not accept applications.",
+      "date": "",
+      "link": ""
+    }
+  ],
+  "remote": [
+    {
+      "id": "remote",
+      "title": "Сынаққа дейін құрылғыны тексеріңіз|Проверка перед стартом|Before you go online",
+      "description": "Ресми сілтемені, басталу уақытын және уақыт белдеуін тексеріңіз. Құрылғыны қуаттап, сынақ жүйесіне кіріп көріңіз. Техникалық ақау болса, уақытын белгілеп, ұйымдастырушыға хабарлаңыз.|Сверьте ссылку, время начала и часовой пояс. Зарядите устройство и проверьте вход на платформу. При сбое запишите время и свяжитесь с организатором.|Check the official link, start time and time zone. Charge your device and test your login. If the platform fails, note the time and contact the organiser.",
+      "date": "",
+      "link": ""
+    }
+  ],
+  "games": [
+    {
+      "id": "games",
+      "title": "Сандар ойыны|Игра с числами|A number challenge",
+      "description": "1, 2, 3 және 4 сандарының әрқайсысын бір рет қолданып, 24 санын шығарыңыз. Екі түрлі шешім таба аласыз ба?\nМысалы, (1 + 3) × (2 + 4) = 24.|Используйте числа 1, 2, 3 и 4 по одному разу, чтобы получить 24. Найдите два способа.\nОдин пример — (1 + 3) × (2 + 4) = 24.|Use 1, 2, 3 and 4 exactly once each to make 24. Can you find two solutions?\nOne example is (1 + 3) × (2 + 4) = 24.",
+      "date": "",
+      "link": ""
+    }
+  ],
+  "story": [
+    {
+      "id": "story",
+      "title": "Каспий жағасындағы бір күн|День на берегу Каспия|A day by the Caspian",
+      "description": "Жағадан ерекше зат таптыңыз. Ол не? Оны кім қалдырды? Бір минутта оқиғаның басын, тосын сәтін және шешімін айтып беріңіз.|Представьте, что нашли на берегу необычный предмет. Что это? Кто его оставил? За минуту расскажите историю с завязкой, неожиданным поворотом и развязкой.|Imagine finding an unusual object on the beach. What is it? Who left it? Tell a one-minute story with a beginning, a surprise and an ending.",
+      "date": "",
+      "link": ""
+    }
+  ],
+  "support": [
+    {
+      "id": "support",
+      "title": "Жарыс алдындағы дайындық|Накануне соревнования|The day before a competition",
+      "description": "Қажетті заттарды кешке жинаңыз. Қиын тапсырма кездессе, оны белгілеп, келесі сұраққа өтіңіз. Уайымыңызды ата-анаңызбен, мұғаліммен немесе мектеп психологымен бөлісе аласыз.|Соберите всё необходимое с вечера. Если задание вызывает трудности, отметьте его и перейдите к следующему. Обсудить переживания можно с родителями, учителем или школьным психологом.|Pack what you need the night before. If you get stuck, flag the question and move on. You can talk through worries with a parent, teacher or school counsellor.",
+      "date": "",
+      "link": ""
+    }
+  ],
+  "resources": [
+    {
+      "id": "5-6-ro",
+      "title": "5–6 сыныптар|5–6 классы|Grades 5–6",
+      "description": "Республикалық олимпиада материалдары|Материалы республиканской олимпиады|National olympiad materials",
+      "link": "https://daryn.kz/5-6-ro/",
+      "date": ""
+    },
+    {
+      "id": "resp-junior-olimpiad-kz",
+      "title": "7–8 сыныптар|7–8 классы|Grades 7–8",
+      "description": "Республикалық олимпиада материалдары|Материалы республиканской олимпиады|National olympiad materials",
+      "link": "https://daryn.kz/resp-junior-olimpiad-kz/",
+      "date": ""
+    },
+    {
+      "id": "respa-kz",
+      "title": "9–11 сыныптар|9–11 классы|Grades 9–11",
+      "description": "Республикалық олимпиада материалдары|Материалы республиканской олимпиады|National olympiad materials",
+      "link": "https://daryn.kz/respa-kz/",
+      "date": ""
+    },
+    {
+      "id": "aul-olimp-kz",
+      "title": "Ауыл мектептері|Сельские школы|Rural schools",
+      "description": "Республикалық олимпиада материалдары|Материалы республиканской олимпиады|National olympiad materials",
+      "link": "https://daryn.kz/aul-olimp-kz/",
+      "date": ""
+    }
   ]
 }

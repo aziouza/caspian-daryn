@@ -46,6 +46,10 @@ async function loadContent(){
    if(/^documents\/[a-zA-Z0-9._-]+\.pdf$/.test(item.link)){
     const pdf=el('a','PDF','link');pdf.href=item.link;card.append(pdf)
    }
+   if(key==='resources'&&/^https:\/\/daryn\.kz\/[a-z0-9-]+\/$/.test(item.link)){
+    const source=el('a','Daryn.kz ↗','link')
+    source.href=item.link;source.target='_blank';source.rel='noopener noreferrer';card.append(source)
+   }
    node.append(card)
   }
  }
@@ -139,7 +143,11 @@ for(const feed of feeds){
  register(section,()=>{
   const body=el('div',preview.textContent,'entries')
   openPanel(el('h2',title),body)
-  loaded.then(()=>body.replaceChildren(...Array.from(feed.children,node=>node.cloneNode(true))))
+  loaded.then(()=>{
+   body.replaceChildren(...Array.from(feed.children,node=>node.cloneNode(true)))
+   if(feed.dataset.feed==='events')calendar(body)
+   if(feed.dataset.feed==='results')resultSearch(body)
+  })
  })
 }
 const guide=one('#guide'),personal=one('#my-results')
@@ -177,3 +185,69 @@ for(const card of document.querySelectorAll('[data-category]')){
 function openHash(){sections.get(location.hash)?.()}
 window.addEventListener('hashchange',openHash)
 openHash()
+
+function resultSearch(body){
+ const input=el('input'),list=el('div'),status=el('p')
+ input.type='search'
+ input.placeholder=tr('Олимпиада, сынып немесе күн|Олимпиада, класс или дата|Olympiad, grade or date')
+ input.setAttribute('aria-label',input.placeholder)
+ status.setAttribute('role','status')
+ const rows=[]
+ for(const key of ['results','protocols','winners']){
+  const section=one('#'+key)
+  for(const article of section.querySelectorAll('article')){
+   const row=article.cloneNode(true)
+   row.prepend(el('small',section.querySelector('h2').textContent+' · '))
+   rows.push(row)
+  }
+ }
+ function render(){
+  const q=input.value.trim().toLowerCase()
+  const matches=rows.filter(row=>row.textContent.toLowerCase().includes(q))
+  list.replaceChildren(...matches)
+  status.textContent=!rows.length?tr('Нәтижелер мен хаттамалар әлі жарияланған жоқ.|Результаты и протоколы ещё не опубликованы.|No results or protocols have been published yet.'):matches.length?'':tr('Ештеңе табылмады|Ничего не найдено|No matches')
+ }
+ input.oninput=render
+ body.replaceChildren(input,status,list);render()
+}
+function calendar(body){
+ const now=new Date(),locale=['kk-KZ','ru-RU','en-GB'][lang]
+ let month=new Date(now.getFullYear(),now.getMonth(),1)
+ const articles=Array.from(body.querySelectorAll('article'))
+ const bar=el('div','','month'),prev=el('button','‹'),next=el('button','›'),title=el('strong')
+ const grid=el('div','','dates'),agenda=el('div')
+ title.setAttribute('aria-live','polite')
+ prev.setAttribute('aria-label',tr('Алдыңғы ай|Предыдущий месяц|Previous month'))
+ next.setAttribute('aria-label',tr('Келесі ай|Следующий месяц|Next month'))
+ bar.append(prev,title,next)
+ function draw(){
+  const year=month.getFullYear(),m=month.getMonth()
+  title.textContent=month.toLocaleDateString(locale,{month:'long',year:'numeric'})
+  grid.replaceChildren()
+  for(let i=0;i<7;i++)grid.append(el('small',new Date(2024,0,1+i).toLocaleDateString(locale,{weekday:'short'})))
+  const prefix=year+'-'+String(m+1).padStart(2,'0')+'-'
+  const items=articles.filter(a=>a.querySelector('small')?.textContent.startsWith(prefix))
+  const all=()=>agenda.replaceChildren(...(items.length?items:[el('p',tr('Бұл айға іс-шара жарияланған жоқ.|На этот месяц мероприятий пока нет.|No events published for this month.'))]))
+  all()
+  for(let i=0;i<(month.getDay()+6)%7;i++)grid.append(el('span'))
+  for(let i=1;i<=new Date(year,m+1,0).getDate();i++){
+   const day=prefix+String(i).padStart(2,'0')
+   const matches=items.filter(a=>a.querySelector('small').textContent===day)
+   const cell=el(matches.length?'button':'span',String(i))
+   if(month.getFullYear()===now.getFullYear()&&m===now.getMonth()&&i===now.getDate())cell.setAttribute('aria-current','date')
+   if(matches.length){
+    cell.setAttribute('aria-pressed','false')
+    cell.onclick=()=>{
+     const active=cell.getAttribute('aria-pressed')==='true'
+     grid.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'))
+     if(active)all()
+     else {cell.setAttribute('aria-pressed','true');agenda.replaceChildren(...matches)}
+    }
+   }
+   grid.append(cell)
+  }
+ }
+ prev.onclick=()=>{month.setMonth(month.getMonth()-1);draw()}
+ next.onclick=()=>{month.setMonth(month.getMonth()+1);draw()}
+ body.replaceChildren(bar,grid,agenda,...articles.filter(a=>!a.querySelector('small')));draw()
+}

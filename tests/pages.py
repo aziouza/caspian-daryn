@@ -13,8 +13,9 @@ with sync_playwright() as p:
   page.wait_for_selector('#teachers article',state='attached')
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   assert page.locator('.practice').count()==6
-  assert page.locator('img').evaluate('e=>e.naturalWidth')>0
-  assert page.locator('.section-trigger').count()==20
+  assert page.locator('.hero img').evaluate('e=>e.naturalWidth')>0
+  assert page.locator('.logo img').evaluate('e=>e.naturalWidth')==640
+  assert page.locator('.section-trigger').count()==27
   for link in page.locator('.directory a').all():
    key=link.get_attribute('href')
    for control in (link,page.locator(key+' .section-trigger')):
