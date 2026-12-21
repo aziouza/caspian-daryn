@@ -43,7 +43,7 @@ for file, lang in (("index.html", "kk"), ("ru.html", "ru"), ("en.html", "en")):
     page.feed((root / file).read_text(encoding="utf-8"))
     assert page.lang == lang and len(set(page.ids)) == len(page.ids), file
     assert sorted(page.feeds) == sorted(data), file
-    assert sorted(page.tests) == list("012345"), file
+    assert sorted(map(int, page.tests)) == [0, 1, 2, *range(6, 17)], file
     for link in page.links:
         if link.startswith("#") and len(link) > 1:
             assert link[1:] in page.ids, (file, link)
@@ -51,3 +51,9 @@ for file, lang in (("index.html", "kk"), ("ru.html", "ru"), ("en.html", "en")):
 for staff in ("admin/index.html", "admin/editor.js", "certificates/index.html", "certificates/admin.js"):
     assert not (root / staff).exists(), staff
 print(f"PASS: {len(roles)} agent profiles, 3 locales, {len(data)} sections, {len(data['events'])} events")
+
+
+books = json.loads((root / "data/books.json").read_text(encoding="utf-8"))["books"]
+assert len(books) == 100 and all(isinstance(row[0], str) and isinstance(row[1], list) for row in books)
+assert not any(row["title"].strip().lower() in {"test", "test1"} for row in data["news"])
+print("PASS: 100 catalogue entries, no known test news")

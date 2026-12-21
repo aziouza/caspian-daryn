@@ -125,20 +125,6 @@
       "description": "Математика, физика және информатикадан сынақтан өтіңіз. Нәтижелер осы браузерде сақталады.|Пройдите тесты по математике, физике и информатике. Результаты хранятся в этом браузере.|Practise mathematics, physics and computer science. Results stay in this browser.",
       "date": "",
       "link": ""
-    },
-    {
-      "id": "d587f391-d14a-46d3-8c5e-cb8623bbd578",
-      "title": "test",
-      "date": "2026-12-20",
-      "description": "test",
-      "link": ""
-    },
-    {
-      "id": "e8c90929-709f-4e48-8b4d-f8e34b50acf5",
-      "title": "TEST1",
-      "date": "2026-12-20",
-      "description": "TEST",
-      "link": ""
     }
   ],
   "documents": [
@@ -516,3 +502,4 @@
     }
   ]
 }
+

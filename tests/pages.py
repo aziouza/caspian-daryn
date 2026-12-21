@@ -1,64 +1,127 @@
-from playwright.sync_api import sync_playwright
+"""Real-browser regression suite; uses an isolated browser context per locale."""
+import json
+import os
 import sys
-base=sys.argv[1]
+from urllib.parse import urljoin
+from playwright.sync_api import sync_playwright
+
+base = sys.argv[1].rstrip("/") + "/"
+subjects = [0, 1, 2, *range(6, 17)]
+locales = [
+    ("index.html", "kk", "Математика", 360),
+    ("ru.html", "ru", "Математика", 768),
+    ("en.html", "en", "Mathematics", 1440),
+]
 with sync_playwright() as p:
- b=p.chromium.launch(executable_path=__import__('shutil').which('chromium'))
- for width,file in [(360,'index.html'),(768,'ru.html'),(1380,'en.html')]:
-  page=b.new_page(viewport={'width':width,'height':850})
-  page.set_default_timeout(7000)
-  errors=[];posts=[]
-  page.on('pageerror',lambda e:errors.append(str(e)))
-  page.on('request',lambda r:posts.append(r.method) if r.method!='GET' else None)
-  page.goto(base+file)
-  page.wait_for_selector('#teachers article',state='attached')
-  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-  assert page.locator('.practice').count()==6
-  assert page.locator('.hero img').evaluate('e=>e.naturalWidth')>0
-  assert page.locator('.logo img').evaluate('e=>e.naturalWidth')==640
-  assert page.locator('.section-trigger').count()==32
-  page.wait_for_selector('#schedule .planner')
-  page.click('#schedule .month button:last-child')
-  page.click('#schedule .month button:first-child')
-  if page.locator('#schedule [data-day="2026-12-05"]').count():
-   page.click('#schedule [data-day="2026-12-05"]')
-   assert page.locator('#schedule .plan-row').count()==4
-   page.click('#schedule [data-day="2026-12-05"]')
-   page.click('#schedule .plan-more')
-   assert page.locator('#schedule .plan-row').count()==13
-  page.fill('#topic','ProEco')
-  assert page.locator('.directory a:visible').count()==1
-  assert page.is_visible('#science')
-  page.fill('#topic','')
-  assert page.locator('.directory a:visible').count()==30
-  for link in page.locator('.directory a').all():
-   key=link.get_attribute('href')
-   for control in (link,page.locator(key+' .section-trigger')):
-    control.click()
-    assert page.locator('dialog').is_visible()
-    assert page.inner_text('#dialog-title')==link.inner_text()
-    page.wait_for_selector('.entries > *')
-    page.keyboard.press('Escape')
-  page.click('[data-filter="2"]')
-  assert page.locator('[data-category]:visible').count()==1
-  page.click('[data-filter="0"]')
-  for i,answers in enumerate([[1,2,0],[1,0],[2,1],[1,0],[2,0],[1,2]]):
-   page.click(f'[data-test="{i}"]')
-   for j,a in enumerate(answers):page.check(f'[name=q{j}][value="{a}"]')
-   page.click('dialog form button')
-   assert str(len(answers))+' / '+str(len(answers)) in page.inner_text('.cert')
-   page.fill('dialog input','Али')
-   assert page.pdf().startswith(b'%PDF')
-   page.click('#close')
-  page.reload()
-  assert page.locator('#history article').count()==6
-  page.on('dialog',lambda d:d.accept())
-  page.click('#clear')
-  assert page.locator('#history article').count()==0
-  assert not errors and not posts,(errors,posts)
-  print(width,'OK')
-  assert page.locator('a[href*="admin/"],a[href*="certificates/"]').count()==0
- for path in ('admin/', 'admin/index.html', 'admin/editor.js', 'certificates/index.html', 'certificates/admin.js'):
-  response=page.request.get(base+path)
-  assert response.status==404,(path,response.status)
- print('Public pages exclude staff tools')
- b.close()
+    options = {"headless": True}
+    if os.getenv("CHROMIUM_EXECUTABLE"):
+        options["executable_path"] = os.environ["CHROMIUM_EXECUTABLE"]
+    browser = p.chromium.launch(**options)
+    for filename, lang, keyword, width in locales:
+        context = browser.new_context(viewport={"width": width, "height": 850})
+        page = context.new_page()
+        page.set_default_timeout(10000)
+        errors, writes, failed = [], [], []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("request", lambda r: writes.append(r.method) if r.method not in ("GET", "HEAD") else None)
+        page.on("requestfailed", lambda r: failed.append(r.url))
+        assert page.goto(urljoin(base, filename)).ok
+        page.wait_for_selector("#schedule .planner")
+        assert page.locator("html").get_attribute("lang") == lang
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert sorted(map(int, page.locator(".practice").evaluate_all("els=>els.map(e=>e.dataset.test)"))) == subjects
+        assert page.locator(".section-trigger").count() == 32
+        for img in page.locator("img").all():
+            assert img.evaluate("e=>e.complete && e.naturalWidth>0")
+        if width <= 1180:
+            page.click("#toggle")
+            assert page.locator("header nav").is_visible()
+            page.click("#toggle")
+            assert not page.locator("header nav").is_visible()
+        page.fill("#search", keyword)
+        assert page.locator("[data-category]:visible").count() == 1
+        page.fill("#search", "")
+        for category, count in [("3", 8), ("1", 6), ("0", 14)]:
+            page.click(f'[data-filter="{category}"]')
+            assert page.locator("[data-category]:visible").count() == count
+        month = page.locator("#schedule .month strong").inner_text()
+        page.click("#schedule .month button:last-child")
+        assert page.locator("#schedule .month strong").inner_text() != month
+        page.click("#schedule .month button:first-child")
+        assert page.locator("#schedule .month strong").inner_text() == month
+        day = page.locator("#schedule [data-day]").first
+        if day.count():
+            expected = int(day.get_attribute("aria-label").split(" · ")[-1])
+            day.click()
+            assert page.locator("#schedule .plan-row").count() == expected
+        page.fill("#topic", "ProEco")
+        assert page.locator('.directory a[href="#science"]').is_visible()
+        page.fill("#topic", "")
+        assert page.locator(".directory a:visible").count() == 30
+        for link in page.locator(".directory a").all():
+            name = link.inner_text()
+            link.click()
+            assert page.locator("dialog").is_visible()
+            assert page.locator("#dialog-title").inner_text() == name
+            page.wait_for_selector(".entries > *")
+            page.keyboard.press("Escape")
+        page.click("#resources .section-trigger")
+        page.wait_for_selector("dialog input[type=search]")
+        page.fill("dialog input[type=search]", "Абай")
+        assert "3 / 100" in page.locator("dialog").inner_text()
+        page.fill("dialog input[type=search]", "not-a-real-book-123")
+        assert "0 / 100" in page.locator("dialog").inner_text()
+        # Search inputs may consume Escape to clear their value. Exercise the real close control.
+        page.click("#close")
+        page.locator("dialog").wait_for(state="hidden")
+        # Independent known maths answer; dynamic question and option ordering.
+        correct = {"4x + 6 = 34. x = ?":"7","3, 6, 12, 24, ?":"48","√81 + 4² = ?":"25",
+                   "3(x − 2) = 21. x = ?":"9","2⁵ − 3² = ?":"23","15% × 240 = ?":"36",
+                   "x + y = 12, x − y = 4. xy = ?":"32","1/3 + 1/6 = ?":"1/2","2, 5, 10, 17, 26, ?":"37"}
+        page.click('[data-test="0"]')
+        first = set(page.locator("dialog legend").all_text_contents())
+        page.keyboard.press("Escape")
+        page.click('[data-test="0"]')
+        second = set(page.locator("dialog legend").all_text_contents())
+        assert {s.split(". ",1)[1] for s in first}.isdisjoint({s.split(". ",1)[1] for s in second})
+        for fieldset in page.locator("dialog fieldset").all():
+            prompt = fieldset.locator("legend").inner_text().split(". ", 1)[1]
+            for label in fieldset.locator("label").all():
+                if label.inner_text().strip() == correct[prompt]:
+                    label.locator("input").check()
+                    break
+            else:
+                raise AssertionError(prompt)
+        page.click("dialog form button")
+        assert "3 / 3" in page.locator(".cert").inner_text()
+        page.fill("dialog input", "AUDIT TEST")
+        assert "AUDIT TEST" in page.locator(".cert").inner_text()
+        assert page.pdf().startswith(b"%PDF")
+        page.keyboard.press("Escape")
+        for subject in subjects:
+            if subject == 0:
+                continue
+            page.click(f'[data-test="{subject}"]')
+            assert page.locator("dialog fieldset").count() == 2
+            for fieldset in page.locator("dialog fieldset").all():
+                fieldset.locator("input").first.check()
+            page.click("dialog form button")
+            assert "/ 2" in page.locator(".cert").inner_text()
+            page.keyboard.press("Escape")
+        page.reload()
+        assert page.locator("#history article").count() == 14
+        page.on("dialog", lambda d: d.accept())
+        page.click("#clear")
+        assert page.locator("#history article").count() == 0
+        assert not errors and not writes and not failed, (errors, writes, failed)
+        assert page.locator('a[href*="admin/"],a[href*="certificates/"]').count() == 0
+        print(f"PASS: {lang} {width}px — search, filters, calendar, 30 sections, books, all 14 subjects, PDF, history")
+        context.close()
+    page = browser.new_page()
+    for path in ("admin/", "admin/index.html", "admin/editor.js", "certificates/index.html", "certificates/admin.js"):
+        assert page.request.get(urljoin(base, path)).status == 404, path
+    page.goto(urljoin(base, "verify/"))
+    assert page.locator("#check").is_disabled(), "Unconfigured verifier must fail closed"
+    assert page.locator("#result").is_hidden()
+    print("PASS: staff routes excluded; unconfigured verifier fails closed")
+    browser.close()

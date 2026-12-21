@@ -17,3 +17,15 @@ Preview with python -m http.server 8080 in the repository. Test with python test
 Impeccable v4.13.16 (Apache-2.0) is installed as a project-scoped Codex skill in `.agents/skills/impeccable/`, copied from [the official project](https://github.com/pbakaus/impeccable/tree/ba1ff6f68a9f5ac8b0ef3275214765a0ec41a83f). It is a development tool only: no browser bundle, public site dependencies, or deployment configuration have been changed.
 
 In a Codex session opened in this repository, use `$impeccable init` to establish project context, then `$impeccable audit`, `$impeccable critique`, `$impeccable polish`, or `$impeccable adapt` with a specific target. The official launcher may download its checksum-verified engine on first use; a restricted network can prevent that. Manual installation does not enable automatic design hooks. For full installation or updates, consult the [official documentation](https://impeccable.style/docs).
+
+
+## Production readiness and quality gate
+
+- Pull requests and pushes to main run the **Portal quality gate** workflow (static checks, certificate unit/state tests, real Chromium at 360/768/1440 px, and public-artifact allowlist).
+- Administrator: configure branch protection/ruleset for main and require **Quality checks** before merging. Protect the branch against direct pushes and bypass; the workflow alone cannot enforce this setting.
+- To switch from the existing branch-based Pages publishing to tested-artifact deployment, set Settings > Pages > Source to GitHub Actions, then set repository Actions variable `PAGES_ACTIONS_ENABLED=true` and manually run Portal quality gate. The deploy job is opt-in until then. Once enabled it publishes only the files allowed by tests/build_public.py, and only after all tests pass. Keep the existing publication source until ready to switch.
+- The official certificate verifier is deliberately disabled until a separate institution-approved Supabase project is configured. Follow [Supabase setup](supabase/SETUP.md). Do not enter private keys or student data in this repository.
+- The official private staff application is not yet delivered: deploy it separately with Auth, RLS, role verification, MFA and an institution-approved storage policy. Do not publish staff routes on GitHub Pages.
+- Practice participation certificates are unofficial; names and scores entered there do not establish official achievement.
+
+Local checks: `python tests/portal_check.py`, `node tests/certificates-unit.cjs`, `node tests/verification-state.cjs`; install Playwright and run `python -m playwright install chromium` before the browser suite. Set CHROMIUM_EXECUTABLE only when a working system browser is available.
