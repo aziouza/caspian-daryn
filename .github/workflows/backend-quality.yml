@@ -45,7 +45,7 @@ jobs:
       - name: Install Chromium
         run: python -m playwright install --with-deps chromium
       - name: Staff and verification browser smoke test
-        run: python tests/browser_flow.py
+        run: python -m tests.browser_flow
       - name: Docker Compose deployment smoke test
         env:
           APP_ORIGIN: https://synthetic.example

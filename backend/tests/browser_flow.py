@@ -13,7 +13,7 @@ with tempfile.TemporaryDirectory() as tmp:
     db=app.state.db;db.init()
     password='synthetic-browser-only-passphrase!'
     with db.connection() as c:
-        db.query(c,'INSERT INTO staff(id,username,password_hash,role) VALUES(?,?,?,?)',(str(uuid.uuid4()),'browser-admin',password,'admin'))
+        db.query(c,'INSERT INTO staff(id,username,password_hash,role) VALUES(?,?,?,?)',(str(uuid.uuid4()),'browser-admin',password_hash(password),'admin'))
     server=uvicorn.Server(uvicorn.Config(app,access_log=False,log_level='warning'))
     thread=threading.Thread(target=lambda:server.run(sockets=[sock]),daemon=True);thread.start()
     try:
@@ -22,11 +22,12 @@ with tempfile.TemporaryDirectory() as tmp:
             time.sleep(.05)
         assert server.started
         with sync_playwright() as pw:
-            browser=pw.chromium.launch()
+            browser=pw.chromium.launch(executable_path=os.environ.get('TEST_CHROMIUM_PATH') or None)
             context=browser.new_context(viewport={'width':390,'height':844})
             page=context.new_page();errors=[]
             page.on('pageerror',lambda e:errors.append(str(e)))
-            page.goto(origin+'/admin/')
+            with page.expect_response(lambda r: r.url.endswith('/api/session')):
+                page.goto(origin+'/admin/')
             page.locator('#signin [name=username]').fill('browser-admin')
             page.locator('#signin [name=password]').fill(password)
             page.locator('#signin button').click()
