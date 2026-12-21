@@ -38,12 +38,6 @@ with sync_playwright() as p:
             assert page.locator("header nav").is_visible()
             page.click("#toggle")
             assert not page.locator("header nav").is_visible()
-        page.fill("#search", keyword)
-        assert page.locator("[data-category]:visible").count() == 1
-        page.fill("#search", "")
-        for category, count in [("3", 8), ("1", 6), ("0", 14)]:
-            page.click(f'[data-filter="{category}"]')
-            assert page.locator("[data-category]:visible").count() == count
         month = page.locator("#schedule .month strong").inner_text()
         page.click("#schedule .month button:last-child")
         assert page.locator("#schedule .month strong").inner_text() != month
@@ -54,6 +48,14 @@ with sync_playwright() as p:
             expected = int(day.get_attribute("aria-label").split(" · ")[-1])
             day.click()
             assert page.locator("#schedule .plan-row").count() == expected
+        assert page.locator("#exams").is_hidden() and page.locator("#info-page").is_hidden()
+        page.wait_for_selector("#headlines article")
+        page.click(".service-links a[href*='view=info#resources']")
+        page.wait_for_selector("dialog input[type=search]")
+        page.click("#close")
+        assert page.locator("#info-page").is_visible()
+        assert page.locator(".hero").is_hidden()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.fill("#topic", "ProEco")
         assert page.locator('.directory a[href="#science"]').is_visible()
         page.fill("#topic", "")
@@ -74,6 +76,17 @@ with sync_playwright() as p:
         # Search inputs may consume Escape to clear their value. Exercise the real close control.
         page.click("#close")
         page.locator("dialog").wait_for(state="hidden")
+        if width <= 1180:
+            page.click("#toggle")
+        page.click('[data-route="practice"]')
+        page.wait_for_selector("#exams")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.fill("#search", keyword)
+        assert page.locator("[data-category]:visible").count() == 1
+        page.fill("#search", "")
+        for category, count in [("3", 8), ("1", 6), ("0", 14)]:
+            page.click(f'[data-filter="{category}"]')
+            assert page.locator("[data-category]:visible").count() == count
         # Independent known maths answer; dynamic question and option ordering.
         correct = {"4x + 6 = 34. x = ?":"7","3, 6, 12, 24, ?":"48","√81 + 4² = ?":"25",
                    "3(x − 2) = 21. x = ?":"9","2⁵ − 3² = ?":"23","15% × 240 = ?":"36",
