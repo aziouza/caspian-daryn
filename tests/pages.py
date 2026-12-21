@@ -1,5 +1,5 @@
 from playwright.sync_api import sync_playwright
-import sys,base64,json
+import sys
 base=sys.argv[1]
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=__import__('shutil').which('chromium'))
@@ -32,29 +32,9 @@ with sync_playwright() as p:
   assert page.locator('#history article').count()==0
   assert not errors and not posts,(errors,posts)
   print(width,'OK')
- page.goto(base+'admin/')
- assert not page.is_visible('#entry')
- def mock(route):
-  req=route.request
-  if req.url.endswith('/user'):
-   body={'id':355065725 if req.headers.get('authorization')=='Bearer demo-owner' else 99}
-  elif req.method=='GET':
-   body={'content':base64.b64encode(open('data/content.json','rb').read()).decode(),'sha':'demo'}
-  else:
-   assert req.method=='PUT' and req.post_data_json['branch']=='main'
-   body={'content':{'sha':'saved'}}
-  route.fulfill(json=body,headers={'Access-Control-Allow-Origin':'*'})
- page.route('https://api.github.com/**',mock)
- page.fill('#token','demo-visitor');page.click('#connect')
- page.wait_for_function("!document.querySelector('#connect').disabled")
- assert not page.is_visible('#entry')
- page.fill('#token','demo-owner');page.click('#connect')
- page.wait_for_selector('#entry')
- page.select_option('#category','teachers')
- page.fill('#title','Test')
- page.click('#entry button[type=submit]')
- assert page.is_enabled('#publish')
- page.click('#disconnect')
- assert not page.is_visible('#entry')
- assert not errors,errors
- print('Admin mock OK')
+  assert page.locator('a[href*="admin/"],a[href*="certificates/"]').count()==0
+ for path in ('admin/', 'admin/index.html', 'admin/editor.js', 'certificates/index.html', 'certificates/admin.js'):
+  response=page.request.get(base+path)
+  assert response.status==404,(path,response.status)
+ print('Public pages exclude staff tools')
+ b.close()
