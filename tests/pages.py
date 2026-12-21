@@ -16,6 +16,15 @@ with sync_playwright() as p:
   assert page.locator('.hero img').evaluate('e=>e.naturalWidth')>0
   assert page.locator('.logo img').evaluate('e=>e.naturalWidth')==640
   assert page.locator('.section-trigger').count()==32
+  page.wait_for_selector('#schedule .planner')
+  page.click('#schedule .month button:last-child')
+  page.click('#schedule .month button:first-child')
+  if page.locator('#schedule [data-day="2026-12-05"]').count():
+   page.click('#schedule [data-day="2026-12-05"]')
+   assert page.locator('#schedule .plan-row').count()==4
+   page.click('#schedule [data-day="2026-12-05"]')
+   page.click('#schedule .plan-more')
+   assert page.locator('#schedule .plan-row').count()==13
   page.fill('#topic','ProEco')
   assert page.locator('.directory a:visible').count()==1
   assert page.is_visible('#science')

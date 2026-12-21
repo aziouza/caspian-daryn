@@ -259,3 +259,32 @@ dialog {overscroll-behavior:contain}
 .topic-search{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
 .topic-search input{flex:1 1 240px;min-width:0;max-width:100%;background:white}
 .topic-search output{color:var(--blue-dark);font-weight:700}
+
+#schedule{margin-top:30px}
+.planner{display:grid;grid-template-columns:minmax(305px,34%) minmax(0,1fr);border:1px solid var(--line);border-radius:16px;background:white;overflow:hidden}
+.datebox{background:#102a50;color:white;padding:22px;min-width:0}
+.datebox .month{margin:0 0 18px;font-size:19px}
+.datebox .month button{background:#24456e;color:white}
+.datebox .month button:hover{background:#386198}
+.datebox .dates small,.datebox .dates span{background:transparent;color:#c4d3e8}
+.datebox .dates button{min-height:37px;background:#234973;color:white;border:0;font-size:15px;position:relative}
+.datebox .dates button:after{position:absolute;bottom:3px;content:"";width:4px;height:4px;background:var(--gold);border-radius:50%}
+.datebox .dates button:hover,.datebox .dates button[aria-pressed=true]{background:var(--gold);color:var(--navy)}
+.datebox p.plan-note{color:#d5e1f0;font-size:14px;line-height:1.5;margin:10px 0 0}
+.agenda{padding:24px;min-width:0}
+.agenda h2{font-size:26px;margin:0 0 15px}
+.plan-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.plan-tabs button,.reset-day,.plan-more{font-size:14px;padding:8px 11px;min-height:36px}
+.plan-tabs button[aria-pressed=false],.reset-day,.plan-more{color:var(--blue-dark);background:var(--soft-blue)}
+.plan-tabs button:hover,.reset-day:hover,.plan-more:hover{color:white;background:var(--blue-dark)}
+.plan-row{display:grid;grid-template-columns:115px minmax(0,1fr);border-top:1px solid var(--line);gap:16px;padding:14px 0;align-items:start}
+.plan-row h3{font-size:16px;line-height:1.4;margin:0;overflow-wrap:anywhere}
+.plan-row p.venue{margin:5px 0 0;color:var(--muted);font-size:14px}
+.plan-time{display:grid;justify-items:start;gap:6px;font-size:15px;font-variant-numeric:tabular-nums}
+.plan-time span{background:#edf1f6;color:#475971;font-size:12px;font-weight:bold;padding:3px 8px;border-radius:6px}
+.current .plan-time span{background:#dcf6ed;color:#106348}
+.future .plan-time span{background:#fff1cc;color:#77500a}
+.planner.compact{grid-template-columns:1fr}
+.compact .agenda{padding:16px}
+@media(max-width:850px){.planner{grid-template-columns:1fr}.agenda,.datebox{padding:16px}}
+@media(max-width:520px){.plan-row{grid-template-columns:1fr;gap:7px}.plan-time{display:flex;align-items:center;gap:10px}.plan-tabs button{font-size:13px;padding:7px}.compact .agenda,.compact .datebox{padding:10px}.datebox .month{font-size:15px}.datebox .dates button{font-size:13px;min-height:32px}.datebox .dates{gap:2px}.datebox .month button{min-width:32px;padding:6px}}

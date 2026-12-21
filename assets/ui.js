@@ -30,11 +30,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)})
 const lang=['kk','ru','en'].indexOf(document.documentElement.lang)
 const tr=s=>s.split('|').length===3?s.split('|')[lang].trim():s
 const el=(tag,text='',cls='')=>{const n=document.createElement(tag); n.textContent=text; n.className=cls; return n}
+let plans=[]
 const feeds=document.querySelectorAll('[data-feed]')
 async function loadContent(){
  const response=await fetch('data/content.json',{cache:'no-cache'})
  if(!response.ok)throw Error()
  const data=await response.json()
+ plans=(data.events||[]).filter(e=>e.date).map(e=>({...e,endDate:e.endDate||e.date})).sort((a,b)=>a.date.localeCompare(b.date))
  for(const node of feeds){
   const key=node.dataset.feed
   const rows=(data[key]||[]).sort((a,b)=>(key==='events'?1:-1)*(a.date||'').localeCompare(b.date||''))
@@ -42,7 +44,7 @@ async function loadContent(){
   for(const item of rows){
    const card=el('article')
    if(item.date)card.append(el('small',item.date))
-   card.append(el('h3',tr(item.title)),el('p',tr(item.description||''),'copy'))
+   card.append(el('h3',tr(item.title)),el('p',tr(item.description||item.venue||''),'copy'))
    if(/^documents\/[a-zA-Z0-9._-]+\.pdf$/.test(item.link)){
     const pdf=el('a','PDF','link');pdf.href=item.link;card.append(pdf)
    }
@@ -139,13 +141,13 @@ for(const feed of feeds){
  const preview=el('p',tr('Жүктелуде…|Загрузка…|Loading…'),'summary')
  feed.hidden=true
  section.append(preview)
- loaded.then(()=>preview.textContent=(feed.querySelector('h3')||feed).textContent)
+ loaded.then(()=>preview.textContent=feed.dataset.feed==='events'&&plans.length?tr('Күнді таңдап, іс-шараларды қараңыз|Выберите день для просмотра событий|Select a day to view events'):(feed.querySelector('h3')||feed).textContent)
  register(section,()=>{
   const body=el('div',preview.textContent,'entries')
   openPanel(el('h2',title),body)
   loaded.then(()=>{
    body.replaceChildren(...Array.from(feed.children,node=>node.cloneNode(true)))
-   if(feed.dataset.feed==='events')calendar(body)
+   if(feed.dataset.feed==='events'&&plans.length)calendar(body,true)
    if(feed.dataset.feed==='results')resultSearch(body)
   })
  })
@@ -210,48 +212,97 @@ function resultSearch(body){
  input.oninput=render
  body.replaceChildren(input,status,list);render()
 }
-function calendar(body){
- const now=new Date(),locale=['kk-KZ','ru-RU','en-GB'][lang]
- let month=new Date(now.getFullYear(),now.getMonth(),1)
- const articles=Array.from(body.querySelectorAll('article'))
+function aktauDay(now=new Date()){
+ const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Aqtau',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now)
+ return ['year','month','day'].map(k=>parts.find(p=>p.type===k).value).join('-')
+}
+const monthNames=tr('Қаңтар Ақпан Наурыз Сәуір Мамыр Маусым Шілде Тамыз Қыркүйек Қазан Қараша Желтоқсан|Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь|January February March April May June July August September October November December').split(' ')
+const week=tr('Дс Сс Ср Бс Жм Сб Жс|Пн Вт Ср Чт Пт Сб Вс|Mo Tu We Th Fr Sa Su').split(' ')
+function phase(e,day){return e.endDate<day?'past':e.date>day?'future':'current'}
+function calendar(body,popup=false){
+ const labels={all:tr('Барлығы|Все|All'),current:tr('Қазір|Сейчас|Ongoing'),future:tr('Алда|Предстоят|Upcoming'),past:tr('Өткен|Прошедшие|Past')}
+ let today=aktauDay(),active='all',selected='',expanded=popup
+ const month=new Date(today.slice(0,7)+'-01T12:00:00')
+ const box=el('div','','planner'+(popup?' compact':'')),left=el('div','','datebox'),right=el('div','','agenda')
  const bar=el('div','','month'),prev=el('button','‹'),next=el('button','›'),title=el('strong')
- const grid=el('div','','dates'),agenda=el('div')
+ const grid=el('div','','dates'),filters=el('div','','plan-tabs'),list=el('div','','plan-list')
+ const note=el('p',tr('Жоспар бойынша · Ақтау уақыты|По плану · Время Актау|Scheduled dates · Aktau time'),'plan-note')
  title.setAttribute('aria-live','polite')
  prev.setAttribute('aria-label',tr('Алдыңғы ай|Предыдущий месяц|Previous month'))
  next.setAttribute('aria-label',tr('Келесі ай|Следующий месяц|Next month'))
- bar.append(prev,title,next)
+ bar.append(prev,title,next);left.append(bar,grid,note)
+ const heading=el('h2',tr('Іс-шаралар жоспары|План мероприятий|Event schedule'))
+ heading.id='schedule-title'
+ if(!popup)right.append(heading)
+ list.setAttribute('aria-live','polite')
+ right.append(filters,list);box.append(left,right);body.replaceChildren(box);body.hidden=false
  function draw(){
+  today=aktauDay()
   const year=month.getFullYear(),m=month.getMonth()
-  title.textContent=lang===0?'Қаңтар Ақпан Наурыз Сәуір Мамыр Маусым Шілде Тамыз Қыркүйек Қазан Қараша Желтоқсан'.split(' ')[m]+' '+year:month.toLocaleDateString(locale,{month:'long',year:'numeric'})
-  grid.replaceChildren()
-  for(let i=0;i<7;i++)grid.append(el('small',lang===0?'Дс Сс Ср Бс Жм Сб Жс'.split(' ')[i]:new Date(2024,0,1+i).toLocaleDateString(locale,{weekday:'short'})))
   const prefix=year+'-'+String(m+1).padStart(2,'0')+'-'
-  const items=articles.filter(a=>a.querySelector('small')?.textContent.startsWith(prefix))
-  const all=()=>agenda.replaceChildren(...(items.length?items:[el('p',tr('Бұл айға іс-шара жарияланған жоқ.|На этот месяц мероприятий пока нет.|No events published for this month.'))]))
-  all()
+  const items=plans.filter(e=>e.date<=prefix+'31'&&e.endDate>=prefix+'01')
+  title.textContent=monthNames[m]+' '+year
+  grid.replaceChildren(...week.map(d=>el('small',d)))
   for(let i=0;i<(month.getDay()+6)%7;i++)grid.append(el('span'))
   for(let i=1;i<=new Date(year,m+1,0).getDate();i++){
    const day=prefix+String(i).padStart(2,'0')
-   const matches=items.filter(a=>a.querySelector('small').textContent===day)
+   const matches=items.filter(e=>e.date<=day&&e.endDate>=day)
    const cell=el(matches.length?'button':'span',String(i))
-   if(month.getFullYear()===now.getFullYear()&&m===now.getMonth()&&i===now.getDate())cell.setAttribute('aria-current','date')
+   if(day===today)cell.setAttribute('aria-current','date')
    if(matches.length){
-    cell.setAttribute('aria-pressed','false')
-    cell.onclick=()=>{
-     const active=cell.getAttribute('aria-pressed')==='true'
-     grid.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'))
-     if(active)all()
-     else {cell.setAttribute('aria-pressed','true');agenda.replaceChildren(...matches)}
-    }
+    cell.setAttribute('aria-pressed',String(day===selected))
+    cell.setAttribute('aria-label',i+' '+title.textContent+' · '+matches.length)
+    cell.onclick=()=>{selected=selected===day?'':day;active='all';expanded=popup||!!selected;draw();grid.querySelectorAll('button')[itemsDays.indexOf(day)]?.focus({preventScroll:true})}
+    cell.dataset.day=day
    }
    grid.append(cell)
   }
+  const itemsDays=Array.from(grid.querySelectorAll('button'),x=>x.dataset.day)
+  filters.replaceChildren()
+  for(const [key,label] of Object.entries(labels)){
+   const n=items.filter(e=>key==='all'||phase(e,today)===key).length
+   const btn=el('button',label+' · '+n)
+   btn.setAttribute('aria-pressed',String(!selected&&key===active))
+   btn.onclick=()=>{active=key;selected='';expanded=popup||key!=='all';draw();filters.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+   filters.append(btn)
+  }
+  const rows=items.filter(e=>selected?e.date<=selected&&e.endDate>=selected:active==='all'||phase(e,today)===active)
+  if(!selected)rows.sort((a,b)=>{
+   const order={current:0,future:1,past:2},x=phase(a,today),y=phase(b,today)
+   return order[x]-order[y]||(x==='past'?b.endDate.localeCompare(a.endDate):a.endDate.localeCompare(b.endDate))
+  })
+  list.replaceChildren()
+  if(selected){
+   const reset=el('button',Number(selected.slice(-2))+' · '+title.textContent+' ×','reset-day')
+   reset.onclick=()=>{selected='';expanded=popup;draw();filters.firstChild.focus()}
+   list.append(reset)
+  }
+  if(!rows.length)list.append(el('p',tr('Бұл таңдауға сәйкес іс-шара жоқ.|Нет событий по выбранному фильтру.|No events match this selection.')))
+  const short=s=>Number(s.slice(-2))+'.'+s.slice(5,7)
+  for(const e of rows.slice(0,expanded?rows.length:4)){
+   const state=phase(e,today),row=el('div','','plan-row '+state),info=el('div')
+   const when=e.date===e.endDate?short(e.date):short(e.date)+' – '+short(e.endDate)
+   const dates=el('div','','plan-time')
+   dates.append(el('strong',when),el('span',labels[state]))
+   info.append(el('h3',tr(e.title)))
+   if(e.venue)info.append(el('p',tr(e.venue),'venue'))
+   if(e.description)info.append(el('p',tr(e.description)))
+   if(/^documents\/[a-zA-Z0-9._-]+\.pdf$/.test(e.link)){const a=el('a','PDF');a.href=e.link;info.append(a)}
+   row.append(dates,info);list.append(row)
+  }
+  if(!popup&&rows.length>4&&!selected&&active==='all'){
+   const more=el('button',expanded?tr('Жинау|Свернуть|Show less'):tr('Барлығын көру|Показать все|Show all')+' ('+rows.length+')','plan-more')
+   more.setAttribute('aria-expanded',String(expanded))
+   more.onclick=()=>{expanded=!expanded;draw();if(!expanded)heading.scrollIntoView({block:'start'})}
+   list.append(more)
+  }
  }
- prev.onclick=()=>{month.setMonth(month.getMonth()-1);draw()}
- next.onclick=()=>{month.setMonth(month.getMonth()+1);draw()}
- body.replaceChildren(bar,grid,agenda,...articles.filter(a=>!a.querySelector('small')));draw()
+ const move=n=>{month.setMonth(month.getMonth()+n);active='all';selected='';expanded=popup;draw()}
+ prev.onclick=()=>move(-1);next.onclick=()=>move(1);draw()
+ box.refreshDay=()=>{if(today!==aktauDay())draw()}
 }
-
+loaded.then(()=>{if(plans.length)calendar(one('#schedule'))})
+setInterval(()=>document.querySelectorAll('.planner').forEach(p=>p.refreshDay()),60000)
 const topic=one('#topic')
 function findTopics(){
  const query=topic.value.trim().toLowerCase()

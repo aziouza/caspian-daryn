@@ -1,5 +1,123 @@
 {
-  "events": [],
+  "events": [
+    {
+      "id": "plan-2026-12-1",
+      "title": "7–8 сыныптарға арналған жалпы білім беретін пәндер бойынша республикалық олимпиаданың аудандық кезеңі|Районный этап республиканской олимпиады по общеобразовательным предметам для 7–8 классов|District round of the national subject olympiad for grades 7–8",
+      "date": "2026-12-02",
+      "endDate": "2026-12-03",
+      "venue": "Өңірлерде|В регионах|Regional venues",
+      "description": "",
+      "link": ""
+    },
+    {
+      "id": "plan-2026-12-2",
+      "title": "Олимпиадалық резервке арналған оқу-жаттығу жиыны · химия, биология|Учебно-тренировочные сборы олимпийского резерва по химии и биологии|Olympiad reserve training camp in chemistry and biology",
+      "date": "2026-12-02",
+      "endDate": "2026-12-22",
+      "venue": "Астана|Астана|Astana",
+      "description": "",
+      "link": ""
+    },
+    {
+      "id": "plan-2026-12-3",
+      "title": "«Қысқы ғажайып шеберханасы. Жаңа жыл ертегісі» лагері · 16-ауысым|Лагерь «Мастерская зимних чудес. Новогодняя сказка» · 16-я смена|Winter Wonderland Workshop. A New Year’s Tale · Camp session 16",
+      "date": "2026-12-04",
+      "endDate": "2026-12-23",
+      "venue": "Щучинск|Щучинск|Shchuchinsk",
+      "description": "",
+      "link": ""
+    },
+    {
+      "id": "plan-2026-12-4",
+      "title": "«Жаңа жыл – жаңа шабыт. Балдәуреннің таңғажайып әлемі» лагері · 15-ауысым|Лагерь «Новый год – новое вдохновение. Удивительный мир Балдаурена» · 15-я смена|New Year, New Inspiration. The Wonderful World of Baldauren · Camp session 15",
+      "date": "2026-12-05",
+      "endDate": "2026-12-24",
+      "venue": "Қонаев|Конаев|Konaev",
+      "description": "",
+      "link": ""
+    },
+    {
+      "id": "plan-2026-12-5",
+      "title": "Mangystau Regional FIRST Championship · 1–11 (12) сыныптарға арналған робототехника чемпионатының іріктеу кезеңі|Mangystau Regional FIRST Championship · Отборочный этап чемпионата по робототехнике для 1–11 (12) классов|Mangystau Regional FIRST Championship · Robotics qualifier for grades 1–11 (12)",
+      "date": "2026-12-05",
+      "endDate": "2026-12-06",
+      "venue": "Ақтау, №35 жалпы білім беретін мектеп|Актау, общеобразовательная школа №35|Aktau, School No. 35",
+      "description": "",
+      "link": ""
+    },
+    {
+      "id": "plan-2026-12-6",
+      "title": "Ауыл мектептерінің 9–11 сынып оқушыларына арналған республикалық пәндік олимпиаданың IV кезеңі|IV этап республиканской предметной олимпиады для учащихся 9–11 классов сельских школ|Fourth round of the national subject olympiad for rural schools, grades 9–11",
+      "date": "2026-12-07",
+      "endDate": "2026-12-11",
+      "venue": "Астана|Астана|Astana",
+      "description": "",
+      "link": ""
+    },
+    {
+      "id": "plan-2026-12-7",
+      "title": "«Электр тогы ойыншық емес!» облыстық сурет байқауы|Областной конкурс рисунков «Электрический ток не игрушка!»|Regional art competition “Electricity Is Not a Toy!”",
+      "date": "2026-12-08",
+      "endDate": "2026-12-08",
+      "venue": "Ақтау, МРЭК|Актау, МРЭК|Aktau, MREK",
+      "description": "",
+      "link": ""
+    },
+    {
+      "id": "plan-2026-12-8",
+      "title": "Педагогтерге арналған робототехника семинары · MATRIX Robotics конструкторларымен танысу және Robotek Grand Tournament 2027 чемпионатына дайындық|Методический семинар для педагогов по робототехнике · Знакомство с конструкторами MATRIX Robotics и подготовка к Robotek Grand Tournament 2027|Robotics workshop for teachers · Introducing MATRIX Robotics kits and preparing for Robotek Grand Tournament 2027",
+      "date": "2026-12-09",
+      "endDate": "2026-12-11",
+      "venue": "Ақтау, «Space School Aktau» жекеменшік мектебі|Актау, частная школа Space School Aktau|Aktau, Space School Aktau",
+      "description": "",
+      "link": ""
+    },
+    {
+      "id": "plan-2026-12-9",
+      "title": "Информатикадан XVIII Еуразиялық олимпиада|XVIII Евразийская олимпиада по информатике|18th Eurasian Olympiad in Informatics",
+      "date": "2026-12-11",
+      "endDate": "2026-12-13",
+      "venue": "Алматы|Алматы|Almaty",
+      "description": "",
+      "link": ""
+    },
+    {
+      "id": "plan-2026-12-10",
+      "title": "9–11 сыныптарға арналған жалпы білім беретін пәндер бойынша республикалық олимпиаданың аудандық кезеңі|Районный этап республиканской олимпиады по общеобразовательным предметам для 9–11 классов|District round of the national subject olympiad for grades 9–11",
+      "date": "2026-12-13",
+      "endDate": "2026-12-14",
+      "venue": "Өңірлерде|В регионах|Regional venues",
+      "description": "",
+      "link": ""
+    },
+    {
+      "id": "plan-2026-12-11",
+      "title": "9–11 (12) сыныптарға арналған қаржылық сауаттылық және қауіпсіздік бойынша республикалық олимпиаданың аудандық кезеңі|Районный этап республиканской олимпиады по финансовой грамотности и безопасности для 9–11 (12) классов|District round of the national financial literacy and safety olympiad for grades 9–11 (12)",
+      "date": "2026-12-14",
+      "endDate": "2026-12-14",
+      "venue": "Өңірлерде|В регионах|Regional venues",
+      "description": "",
+      "link": ""
+    },
+    {
+      "id": "plan-2026-12-12",
+      "title": "Жалпы білім беретін пәндер бойынша республикалық ғылыми жобалар конкурсы · облыстық кезеңнің екінші туры, тестілеу|Республиканский конкурс научных проектов по общеобразовательным предметам · второй тур областного этапа, тестирование|National research project competition · Regional stage, second round testing",
+      "date": "2026-12-18",
+      "endDate": "2026-12-18",
+      "venue": "Оқушылар сарайы|Дворец школьников|Schoolchildren’s Palace",
+      "description": "",
+      "link": ""
+    },
+    {
+      "id": "plan-2026-12-13",
+      "title": "Олимпиадалық резервке арналған оқу-жаттығу жиыны · физика|Учебно-тренировочные сборы олимпийского резерва по физике|Olympiad reserve training camp in physics",
+      "date": "2026-12-18",
+      "endDate": "2026-12-29",
+      "venue": "Алматы|Алматы|Almaty",
+      "description": "",
+      "link": ""
+    }
+  ],
   "news": [
     {
       "id": "16",
