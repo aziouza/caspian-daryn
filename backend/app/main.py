@@ -1,4 +1,4 @@
-import os, time, secrets, hmac, uuid, io, csv, zipfile
+import os, time, secrets, hmac, uuid, io, csv
 from pathlib import Path
 from datetime import date
 from contextlib import asynccontextmanager
@@ -11,9 +11,10 @@ from .db import Database
 from .security import password_hash, password_ok, token_hash, valid_username
 from .mfa import cipher, decrypt_seed, matching_step
 from .documents import qr_image, pdf_document
+from .limits import BoundedBodyMiddleware, MAX_UPLOAD
+from .imports import validate_xlsx, MAX_ROWS, MAX_COLUMNS
 
 STATIC=Path(__file__).parent/'static'
-MAX_UPLOAD=5*1024*1024
 FIELDS=('number','recipient','kind','issuer','purpose','achievement','issued_on','disclose_name')
 class Login(BaseModel):
     username: str=Field(max_length=64)
@@ -65,6 +66,7 @@ def create_app(database_url=None, origin=None, production=None, font_dir=None, m
         db.init()
         yield
     app=FastAPI(title='Caspian Daryn',docs_url=None,redoc_url=None,openapi_url=None,lifespan=lifespan)
+    app.add_middleware(BoundedBodyMiddleware)
     app.state.db=db
     @app.exception_handler(RequestValidationError)
     async def invalid_request(request, exc):
@@ -84,14 +86,14 @@ def create_app(database_url=None, origin=None, production=None, font_dir=None, m
         }.items():response.headers[k]=v
         if production:response.headers['Strict-Transport-Security']='max-age=31536000'
         return response
-    def limit(request,scope,max_hits,seconds,subject=''):
+    def limit(request,scope,max_hits,seconds,subject='',per_ip=True):
         now=int(time.time()); window=now//seconds
-        ip=request.client.host if request.client else 'unknown'
+        ip=(request.client.host if request.client else 'unknown') if per_ip else 'all'
         key=token_hash(f'{scope}:{ip}:{subject}:{window}')
         with db.connection() as c:
             query(c,'DELETE FROM rate_limits WHERE expires<?',(now,))
             hits=query(c,'INSERT INTO rate_limits(bucket,hits,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=rate_limits.hits+1 RETURNING hits',(key,(window+1)*seconds)).fetchone()['hits']
-        if hits>max_hits:raise HTTPException(429,'Too many requests')
+        if hits>max_hits:raise HTTPException(429,'Too many requests',headers={'Retry-After':str(max(1,(window+1)*seconds-now))})
     def session(request:Request):
         token=request.cookies.get(cookie,'')
         if not token or len(token)>128:raise HTTPException(401,'Authentication required')
@@ -103,7 +105,7 @@ def create_app(database_url=None, origin=None, production=None, font_dir=None, m
         return dict(row)
     def write_session(request:Request,actor=Depends(session)):
         require_origin(request)
-        if not hmac.compare_digest(request.headers.get('x-csrf-token',''),actor['csrf']):raise HTTPException(403,'Invalid CSRF token')
+        if not hmac.compare_digest(request.headers.get('x-csrf-token','').encode('utf-8'),actor['csrf'].encode('ascii')):raise HTTPException(403,'Invalid CSRF token')
         return actor
     def find(c,code):
         row=query(c,'SELECT * FROM certificates WHERE code=?',(str(code),)).fetchone()
@@ -139,7 +141,7 @@ def create_app(database_url=None, origin=None, production=None, font_dir=None, m
     def login(data:Login,request:Request,response:Response):
         require_origin(request)
         limit(request,'login-ip',30,900)
-        limit(request,'login-name',8,900,data.username.strip().lower())
+        limit(request,'login-name',8,900,data.username.strip().lower(),per_ip=False)
         with db.connection() as c:
             user=query(c,'SELECT * FROM staff WHERE username=? AND active=1',(data.username.strip().lower(),)).fetchone()
         ok=password_ok(data.password,user['password_hash'] if user else dummy)
@@ -174,30 +176,33 @@ def create_app(database_url=None, origin=None, production=None, font_dir=None, m
     @app.get('/api/certificates')
     def list_docs(actor=Depends(session)):
         with db.connection() as c:
-            rows=query(c,'SELECT * FROM certificates ORDER BY created_at DESC,code LIMIT 200').fetchall()
+            rows=query(c,'SELECT code,number,recipient,revoked FROM certificates ORDER BY created_at DESC,code LIMIT 200').fetchall()
         return [dict(r) for r in rows]
     @app.post('/api/certificates',status_code=201)
     def issue(data:Certificate,actor=Depends(write_session)):
         return issue_many([data],actor)[0]
     @app.post('/api/certificates/import',status_code=201)
-    async def bulk(file:UploadFile=File(...),actor=Depends(write_session)):
-        body=await file.read(MAX_UPLOAD+1)
+    def bulk(file:UploadFile=File(...),actor=Depends(write_session)):
+        body=file.file.read(MAX_UPLOAD+1)
         if len(body)>MAX_UPLOAD:raise HTTPException(413,'File too large')
+        book=None
         try:
             if (file.filename or '').lower().endswith('.csv'):
                 rows=csv.reader(io.StringIO(body.decode('utf-8-sig')))
             elif (file.filename or '').lower().endswith('.xlsx'):
                 from openpyxl import load_workbook
-                with zipfile.ZipFile(io.BytesIO(body)) as z:
-                    if sum(i.file_size for i in z.infolist())>30*1024*1024:raise ValueError('Expanded file too large')
+                validate_xlsx(body)
                 book=load_workbook(io.BytesIO(body),read_only=True,data_only=False,keep_links=False)
-                rows=book.active.iter_rows(values_only=True)
+                sheet=book.active
+                if sheet.max_row and sheet.max_row>MAX_ROWS or sheet.max_column and sheet.max_column>MAX_COLUMNS:raise ValueError('Workbook dimensions exceed limits')
+                rows=sheet.iter_rows(values_only=True)
             else:raise ValueError('CSV or XLSX required')
             headers=[str(x or '').strip() for x in next(rows)]
             required={'recipient','kind','issuer','purpose','issued_on'}
             if not required.issubset(headers) or len(set(headers))!=len(headers) or set(headers)-set(FIELDS):raise ValueError('Invalid headers')
             values=[]
-            for row in rows:
+            for index,row in enumerate(rows,2):
+                if index>MAX_ROWS or len(row)>MAX_COLUMNS:raise ValueError('Workbook dimensions exceed limits')
                 if not any(x is not None and x!='' for x in row):continue
                 if len(values)>=500 or len(row)!=len(headers):raise ValueError('Maximum 500 complete rows')
                 if any(isinstance(x,str) and x.startswith('=') for x in row):raise ValueError('Formulas not accepted')
@@ -209,6 +214,8 @@ def create_app(database_url=None, origin=None, production=None, font_dir=None, m
                 values.append(Certificate.model_validate(d))
             if not values:raise ValueError('Empty file')
         except Exception:raise HTTPException(422,'Invalid import; use required columns, valid dates, and no formulas')
+        finally:
+            if book is not None:book.close()
         return {'created':issue_many(values,actor)}
     @app.post('/api/certificates/{code}/revoke')
     def revoke(code:uuid.UUID,actor=Depends(write_session)):

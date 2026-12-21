@@ -1,4 +1,4 @@
-import io, os, tempfile, unittest, uuid, time, base64
+import io, os, tempfile, unittest, uuid, time, base64, zipfile
 from cryptography.fernet import Fernet
 from app.mfa import code_at, matching_step, encrypt_seed, decrypt_seed, cipher
 from pathlib import Path
@@ -32,6 +32,41 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(r.status_code,200,r.text)
         self.assertIn('HttpOnly',r.headers['set-cookie'])
         return {'Origin':ORIGIN,'X-CSRF-Token':r.json()['csrf']}
+    def test_adversarial_requests(self):
+        from app.limits import MAX_JSON_BODY, MAX_IMPORT_BODY
+        with TestClient(self.app) as c:
+            h={'Origin':ORIGIN,'Content-Type':'application/json'}
+            r=c.post('/api/login',content=b'x'*(MAX_JSON_BODY+1),headers=h)
+            self.assertEqual(r.status_code,413)
+            self.assertEqual(r.headers['x-frame-options'],'DENY')
+            def chunks():
+                yield b'x'*MAX_JSON_BODY
+                yield b'x'
+            self.assertEqual(c.post('/api/login',content=chunks(),headers=h).status_code,413)
+            self.assertEqual(c.post('/api/certificates/import',content=b'x'*(MAX_IMPORT_BODY+1),headers=h).status_code,413)
+            h=self.login(c)
+            d={'recipient':'Synthetic <b>text</b>','kind':'certificate','issuer':'CI','purpose':'Test','issued_on':'2026-12-21'}
+            self.assertEqual(c.post('/api/certificates',json=d,headers={**h,'X-CSRF-Token':b'\xff'}).status_code,403)
+            before=len(c.get('/api/certificates').json())
+            # Harmless DTD marker: rejects DTD before spreadsheet parsing.
+            z=io.BytesIO()
+            with zipfile.ZipFile(z,'w') as archive:
+                archive.writestr('[Content_Types].xml','<!DOCTYPE test><test/>')
+            self.assertEqual(c.post('/api/certificates/import',files={'file':('bad.xlsx',z.getvalue())},headers=h).status_code,422)
+            wb=Workbook(); ws=wb.active; ws.append(['recipient','kind','issuer','purpose','issued_on'])
+            ws.cell(502,1,'outside limit')
+            z=io.BytesIO();wb.save(z)
+            self.assertEqual(c.post('/api/certificates/import',files={'file':('oversize.xlsx',z.getvalue())},headers=h).status_code,422)
+            csv=b'recipient,kind,issuer,purpose,issued_on\n'+b',,,,\n'*501
+            self.assertEqual(c.post('/api/certificates/import',files={'file':('blank.csv',csv)},headers=h).status_code,422)
+            self.assertEqual(len(c.get('/api/certificates').json()),before)
+            self.assertEqual(c.post('/api/logout',headers=h).status_code,200)
+    def test_distributed_login_throttle(self):
+        for i in range(9):
+            with TestClient(self.app,client=(f'192.0.2.{i+1}',50000)) as c:
+                r=c.post('/api/login',json={'username':'cross-ip-test','password':'bad'},headers={'Origin':ORIGIN})
+                self.assertEqual(r.status_code,401 if i<8 else 429)
+                if i==8:self.assertGreater(int(r.headers['retry-after']),0)
     def test_complete_workflow(self):
         with TestClient(self.app) as c, TestClient(self.app) as anonymous:
             self.assertEqual(c.get('/health').json(),{'status':'ok'})
@@ -59,7 +94,9 @@ class ServiceTests(unittest.TestCase):
             self.assertEqual(c.post('/api/certificates/import',files={'file':('demo.xlsx',b.getvalue())},headers=h).status_code,201)
             csv=b'number,recipient,kind,issuer,purpose,issued_on\nTEST-0003,Demo,certificate,Demo,Demo,2026-12-21\nTEST-0001,Demo,certificate,Demo,Demo,2026-12-21\n'
             self.assertEqual(c.post('/api/certificates/import',files={'file':('demo.csv',csv)},headers=h).status_code,409)
-            self.assertEqual(len(c.get('/api/certificates').json()),2)
+            listed=c.get('/api/certificates').json()
+            self.assertEqual(len(listed),2)
+            self.assertEqual(set(listed[0]),{'code','number','recipient','revoked'})
             with TestClient(self.app) as operator:
                 oh=self.login(operator,'test-operator')
                 self.assertEqual(operator.post(path+'/revoke',headers=oh).status_code,403)
