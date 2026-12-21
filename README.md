@@ -6,7 +6,7 @@ GitHub Pages publishes the root of main using the built-in pages-build-deploymen
 
 The three languages use index.html, ru.html and en.html. Shared articles live in data/content.json. Use Kazakh|Russian|English to supply translations. Keep this public repository free of credentials, student records and private documents. All published content and uploaded PDFs are public, including their Git history.
 
-The /admin/ editor requires the repository owner's GitHub identity and repository write permission. For direct editing without a token use GitHub's authenticated file editor. The web editor accepts a short-lived fine-grained token limited to this repository with Contents read/write, kept in memory. Disconnect after editing. Do not share it. Branch protection and GitHub access settings remain authoritative.
+Manage content through the authenticated GitHub editor for data/content.json. Staff interfaces must stay off the public Pages site.
 
 Practice quizzes in assets/ui.js run locally. Answers are public, certificates are unofficial and up to 20 results are kept in browser storage. Do not use this for ranked or official exams. No central student database is connected.
 
