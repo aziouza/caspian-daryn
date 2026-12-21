@@ -71,7 +71,9 @@ with sync_playwright() as p:
         assert "3 / 100" in page.locator("dialog").inner_text()
         page.fill("dialog input[type=search]", "not-a-real-book-123")
         assert "0 / 100" in page.locator("dialog").inner_text()
-        page.keyboard.press("Escape")
+        # Search inputs may consume Escape to clear their value. Exercise the real close control.
+        page.click("#close")
+        page.locator("dialog").wait_for(state="hidden")
         # Independent known maths answer; dynamic question and option ordering.
         correct = {"4x + 6 = 34. x = ?":"7","3, 6, 12, 24, ?":"48","√81 + 4² = ?":"25",
                    "3(x − 2) = 21. x = ?":"9","2⁵ − 3² = ?":"23","15% × 240 = ?":"36",
