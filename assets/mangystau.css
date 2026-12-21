@@ -160,3 +160,17 @@
  }
  @media(forced-colors:active){header .logo img{filter:none}}
 }
+
+#exams [data-track] > h3 {
+ margin: 24px 0 14px;
+ padding-inline-start: 12px;
+ border-inline-start: 4px solid #008b95;
+ color: var(--navy);
+ font-size: clamp(19px, 2vw, 24px);
+}
+#exams [data-track="3"] > h3 { border-color: #d39b35 }
+#exams .subject-heading h3, #exams .filters button { overflow-wrap: anywhere; min-width: 0 }
+#exams .filters button { white-space: normal }
+@media(min-width: 1000px) {
+ #exams [data-track="3"] .grid { grid-template-columns: repeat(4,minmax(0,1fr)) }
+}
