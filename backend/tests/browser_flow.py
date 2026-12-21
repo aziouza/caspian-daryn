@@ -1,0 +1,58 @@
+"""Real-browser synthetic smoke test; no external network or student data."""
+import os, socket, tempfile, threading, time, uuid
+from pathlib import Path
+import uvicorn
+from playwright.sync_api import sync_playwright
+from app.main import create_app
+from app.security import password_hash
+
+with tempfile.TemporaryDirectory() as tmp:
+    sock=socket.socket();sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
+    origin=f'http://127.0.0.1:{port}'
+    app=create_app('sqlite:///'+str(Path(tmp)/'browser.sqlite'),origin,False)
+    db=app.state.db;db.init()
+    password='synthetic-browser-only-passphrase!'
+    with db.connection() as c:
+        db.query(c,'INSERT INTO staff(id,username,password_hash,role) VALUES(?,?,?,?)',(str(uuid.uuid4()),'browser-admin',password,'admin'))
+    server=uvicorn.Server(uvicorn.Config(app,access_log=False,log_level='warning'))
+    thread=threading.Thread(target=lambda:server.run(sockets=[sock]),daemon=True);thread.start()
+    try:
+        for _ in range(100):
+            if server.started:break
+            time.sleep(.05)
+        assert server.started
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch()
+            context=browser.new_context(viewport={'width':390,'height':844})
+            page=context.new_page();errors=[]
+            page.on('pageerror',lambda e:errors.append(str(e)))
+            page.goto(origin+'/admin/')
+            page.locator('#signin [name=username]').fill('browser-admin')
+            page.locator('#signin [name=password]').fill(password)
+            page.locator('#signin button').click()
+            page.locator('#workspace').wait_for(state='visible')
+            for name,value in {'number':'BROWSER-TEST-001','recipient':'Сынақ Оқушы','issuer':'Demo Center','purpose':'Demo olympiad','issued_on':'2026-12-21'}.items():
+                page.locator('#issue [name='+name+']').fill(value)
+            page.locator('#issue button').click()
+            page.locator('#records tr').wait_for()
+            assert 'BROWSER-TEST-001' in page.locator('#records').inner_text()
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            path=page.locator('#records a').first.get_attribute('href')
+            code=path.split('/')[-2]
+            assert page.request.get(origin+path).body().startswith(b'\x89PNG')
+            assert page.request.get(origin+path.replace('/qr','/pdf')).body().startswith(b'%PDF')
+            verifier=browser.new_page()
+            verifier.goto(origin+'/verify/#code='+code)
+            verifier.locator('#results dd').first.wait_for()
+            assert 'С*** О***' in verifier.locator('#results').inner_text()
+            page.on('dialog',lambda d:d.accept())
+            page.locator('#records button').click()
+            page.get_by_text('Құжат жойылды.',exact=True).wait_for()
+            verifier.reload();verifier.get_by_text('Жойылған',exact=True).wait_for()
+            assert verifier.locator('#results dd').count()==0
+            page.locator('#logout').click();page.locator('#login').wait_for(state='visible')
+            assert not errors,errors
+            browser.close()
+            print('PASS: mobile admin UI, issue, QR and PDF, public verification, revoke, logout')
+    finally:
+        server.should_exit=True;thread.join(5);sock.close()

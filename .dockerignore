@@ -1,0 +1,12 @@
+**
+!backend/
+!backend/app/
+!backend/app/**
+!backend/requirements.txt
+!backend/Dockerfile
+!assets/
+!assets/fonts/
+!assets/fonts/IBM-Plex-Sans-Regular.ttf
+!assets/fonts/IBM-Plex-Sans-Bold.ttf
+!assets/fonts/OFL.txt
+**/__pycache__
