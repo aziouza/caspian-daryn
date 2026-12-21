@@ -9,7 +9,7 @@
    ```
 
 4. `certificates/config.js` içindeki `url` değerini proje URL'si (https://PROJECT.supabase.co), `key` değerini **publishable key** (veya eski anon key), `verificationUrl` değerini kesin yayın adresi olarak ayarlayın. Örn. `https://aziouza.github.io/caspian-daryn/verify/` veya, alan adı gerçekten yayında ise, `https://caspiandaryn.edu.kz/verify/`. Sonda / bulunsun. Service-role/secret key **asla** buraya yazılmaz. Site URL'si değişirse eski basılı QR'lar için eski adresi çalışır tutun.
-5. GitHub Pages ana dalına değişiklikleri yayınlayın; HTTPS ile sitenin çalıştığını kontrol edin. `certificates/` sayfasında kullanıcıyla giriş yapın. Mevcut `admin/` içerik editörü ayrı kalır.
+5. Yalnızca doğrulama sayfasını yayımlayın. Yönetim uygulaması ayrı, erişim kontrollü bir ortam gerektirir. GitHub Pages üzerinde yönetim paneli bulunmaz.
 6. İlk önce sahte test kaydı oluşturun, QR PNG'yi telefonla okutun; PDF'yi açın ve belgeyi iptal ederek QR'ın iptal durumu gösterdiğini doğrulayın. Gerçek veriden önce aşağıdaki güvenlik testlerini çalıştırın. Supabase Auth ve API loglarını, kullanıcı izinlerini ve kota tüketimini izleyin. Proje erişimi verilmediği için canlı Supabase testi bu değişiklikle otomatik gerçekleşmez.
 
 ## Excel formatı
@@ -35,5 +35,5 @@ SQL Editor'de `security-tests.sql` çalıştırın (test tamamen rollback olur).
 
 - `node tests/certificates-unit.cjs` — doğrulama, CSV, API yanıtı ve QR matrisi.
 - `pip install playwright openpyxl pymupdf && python -m playwright install chromium`
-- `python -m http.server 8765` ardından başka terminalde `python tests/certificates.py http://127.0.0.1:8765/` — sahte HTTP sunucusuyla tarayıcı akışı. Kurulu başka Chromium kullanmak için CHROMIUM_PATH ayarlanabilir.
+- `node tests/verification-state.cjs` — doğrulama ekranı durum testi.
 - `python tests/pages.py http://127.0.0.1:8765/` — mevcut site regresyon testi (Chromium gerekli).
