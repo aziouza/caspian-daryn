@@ -224,3 +224,18 @@ input[type=radio] { accent-color: var(--blue); width: 18px; height: 18px; flex: 
   dialog::backdrop { background: white; }
   dialog input, dialog label { display: none; }
 }
+
+.interactive,[data-category] {cursor:pointer}
+.interactive:hover,.interactive:focus-within {border-color:#86abd9;box-shadow:0 4px 16px #123e7110}
+.section-trigger,.section-trigger:hover {display:flex;justify-content:space-between;text-align:left;width:100%;font:inherit;background:transparent;color:inherit;border:0;padding:0;min-height:38px;overflow-wrap:anywhere}
+.section-trigger::after {content:"";flex:none;width:9px;height:9px;border:solid var(--blue);border-width:2px 2px 0 0;transform:rotate(45deg);margin:0 6px}
+.interactive:hover .section-trigger {color:var(--blue)}
+.summary {overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.entries article,.past-results article {padding:18px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.entries h3 {font-size:20px;margin:6px 0}
+.entries p,.past-results p,#screen>p {line-height:1.65;color:var(--muted);margin-bottom:16px}
+.entries small,.past-results small {color:var(--muted)}
+.past-results article {display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+body:has(dialog[open]) {overflow:hidden}
+dialog {overscroll-behavior:contain}
+#close {position:sticky;top:0;z-index:1}

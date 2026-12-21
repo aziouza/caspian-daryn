@@ -10,14 +10,23 @@ with sync_playwright() as p:
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.on('request',lambda r:posts.append(r.method) if r.method!='GET' else None)
   page.goto(base+file)
-  page.wait_for_selector('#teachers article')
+  page.wait_for_selector('#teachers article',state='attached')
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-  assert page.locator('.practice').count()==3
+  assert page.locator('.practice').count()==6
   assert page.locator('img').evaluate('e=>e.naturalWidth')>0
+  assert page.locator('.section-trigger').count()==20
+  for link in page.locator('.directory a').all():
+   key=link.get_attribute('href')
+   for control in (link,page.locator(key+' .section-trigger')):
+    control.click()
+    assert page.locator('dialog').is_visible()
+    assert page.inner_text('#dialog-title')==link.inner_text()
+    page.wait_for_selector('.entries > *')
+    page.keyboard.press('Escape')
   page.click('[data-filter="2"]')
   assert page.locator('[data-category]:visible').count()==1
   page.click('[data-filter="0"]')
-  for i,answers in enumerate([[1,2,0],[1,0],[2,1]]):
+  for i,answers in enumerate([[1,2,0],[1,0],[2,1],[1,0],[2,0],[1,2]]):
    page.click(f'[data-test="{i}"]')
    for j,a in enumerate(answers):page.check(f'[name=q{j}][value="{a}"]')
    page.click('dialog form button')
@@ -26,7 +35,7 @@ with sync_playwright() as p:
    assert page.pdf().startswith(b'%PDF')
    page.click('#close')
   page.reload()
-  assert page.locator('#history article').count()==3
+  assert page.locator('#history article').count()==6
   page.on('dialog',lambda d:d.accept())
   page.click('#clear')
   assert page.locator('#history article').count()==0

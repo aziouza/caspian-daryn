@@ -50,11 +50,17 @@ async function loadContent(){
   }
  }
 }
-loadContent().catch(()=>feeds.forEach(n=>n.replaceChildren(el('p',tr('Жүктеу қатесі|Ошибка загрузки|Unable to load content')))))
+const loaded=loadContent().catch(()=>feeds.forEach(n=>n.replaceChildren(el('p',tr('Жүктеу қатесі|Ошибка загрузки|Unable to load content')))))
 const tests=[
  [['4x + 6 = 34. x = ?',6,7,8,1],['3, 6, 12, 24, ?',36,42,48,2],['√81 + 4² = ?',25,23,21,0]],
  [['v = 8 m/s, t = 4 s. s = ?','12 m','32 m','2 m',1],['m = 5 kg, a = 3 m/s². F = ?','15 N','8 N','2 N',0]],
- [['1101₂ = ?₁₀',10,11,13,2],['Python: len([1, 3, 5, 7]) = ?',3,4,7,1]]
+ [['1101₂ = ?₁₀',10,11,13,2],['Python: len([1, 3, 5, 7]) = ?',3,4,7,1]],
+ [[tr('Судың химиялық формуласы қандай?|Какова химическая формула воды?|What is the chemical formula of water?'),'CO₂','H₂O','O₂',1],
+  [tr('Фотосинтез кезінде өсімдік қандай газ бөледі?|Какой газ выделяют растения при фотосинтезе?|Which gas do plants release during photosynthesis?'),'O₂','N₂','CO₂',0]],
+ [[tr('Қай сөз етістік?|Какое слово является глаголом?|Which word is a verb?'),tr('Кітап|Книга|Bookcase'),tr('Әдемі|Красивый|Beautiful'),tr('Оқыды|Читал|Reads'),2],
+  [tr('«Абай жолы» роман-эпопеясының авторы кім?|Кто написал роман-эпопею «Путь Абая»?|Who wrote the novel The Path of Abai?'),tr('Мұхтар Әуезов|Мухтар Ауэзов|Mukhtar Auezov'),tr('Абай Құнанбайұлы|Абай Кунанбаев|Abai Kunanbaiuly'),tr('Сәкен Сейфуллин|Сакен Сейфуллин|Saken Seifullin'),0]],
+ [[tr('Қазақстан қай жылы тәуелсіздігін жариялады?|В каком году Казахстан провозгласил независимость?|In which year did Kazakhstan declare independence?'),1986,1991,1995,1],
+  [tr('Ақтау қай теңіздің жағасында орналасқан?|На берегу какого моря расположен Актау?|Which sea borders Aktau?'),tr('Арал|Аральское|Aral'),tr('Қара|Чёрное|Black'),tr('Каспий|Каспийское|Caspian'),2]]
 ]
 const one=s=>document.querySelector(s),modal=one('dialog'),panel=one('#screen'),storeKey='caspian-daryn-practice-v1'
 const subject=i=>document.querySelectorAll('[data-category] h3')[i].textContent
@@ -81,8 +87,8 @@ function certificate(r){
  print.onclick=()=>window.print()
  openPanel(label,cert,print)
 }
-function showHistory(){
- const history=one('#history');history.replaceChildren();one('#clear').hidden=!results.length
+function showHistory(history=one('#history')){
+ history.replaceChildren();one('#clear').hidden=!results.length
  for(const r of results){
   const card=el('article'),button=el('button',tr('Сертификат|Сертификат|Certificate'))
   button.onclick=()=>certificate(r)
@@ -109,3 +115,65 @@ document.querySelectorAll('.practice').forEach(btn=>btn.onclick=()=>{
  }
  openPanel(el('h2',subject(i)),form)
 })
+
+const sections=new Map()
+function register(section,open){
+ const heading=section.querySelector('h2')
+ const trigger=el('button',heading.textContent,'section-trigger')
+ trigger.setAttribute('aria-haspopup','dialog')
+ trigger.onclick=open
+ heading.replaceChildren(trigger)
+ section.classList.add('interactive')
+ section.addEventListener('click',e=>{
+  if(!e.target.closest('button,a,input')&&!window.getSelection().toString())trigger.click()
+ })
+ sections.set('#'+section.id,open)
+}
+for(const feed of feeds){
+ const section=feed.parentElement
+ const title=section.querySelector('h2').textContent
+ const preview=el('p',tr('Жүктелуде…|Загрузка…|Loading…'),'summary')
+ feed.hidden=true
+ section.append(preview)
+ loaded.then(()=>preview.textContent=(feed.querySelector('h3')||feed).textContent)
+ register(section,()=>{
+  const body=el('div',preview.textContent,'entries')
+  openPanel(el('h2',title),body)
+  loaded.then(()=>body.replaceChildren(...Array.from(feed.children,node=>node.cloneNode(true))))
+ })
+}
+const guide=one('#guide'),personal=one('#my-results')
+register(guide,()=>{
+ const choose=el('a',one('.hero-actions a').textContent,'btn')
+ choose.href='#exams'
+ choose.onclick=()=>{modal.close();one('#search').focus()}
+ openPanel(el('h2',guide.querySelector('h2').textContent),guide.querySelector('p').cloneNode(true),choose)
+})
+register(personal,()=>{
+ const list=el('div','','past-results')
+ showHistory(list)
+ if(!results.length)list.append(el('p',tr('Сіз әлі сынақ тапсырмадыңыз.|Вы ещё не проходили тесты.|You have no practice results yet.')))
+ const clear=el('button',one('#clear').textContent)
+ clear.hidden=!results.length
+ clear.onclick=()=>{one('#clear').click();if(!results.length)modal.close()}
+ openPanel(el('h2',personal.querySelector('h2').textContent),personal.querySelector('p').cloneNode(true),list,clear)
+})
+for(const link of document.querySelectorAll('a[href^="#"]')){
+ const open=sections.get(link.hash)
+ if(!open)continue
+ link.setAttribute('aria-haspopup','dialog')
+ link.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+  e.preventDefault()
+  open()
+ })
+}
+for(const card of document.querySelectorAll('[data-category]')){
+ const start=card.querySelector('.practice')
+ start.setAttribute('aria-haspopup','dialog')
+ start.setAttribute('aria-label',card.querySelector('h3').textContent+' · '+start.textContent)
+ card.addEventListener('click',e=>{if(!e.target.closest('button'))start.click()})
+}
+function openHash(){sections.get(location.hash)?.()}
+window.addEventListener('hashchange',openHash)
+openHash()
