@@ -1,4 +1,6 @@
-import io, os, tempfile, unittest, uuid
+import io, os, tempfile, unittest, uuid, time, base64
+from cryptography.fernet import Fernet
+from app.mfa import code_at, matching_step, encrypt_seed, decrypt_seed, cipher
 from pathlib import Path
 from fastapi.testclient import TestClient
 from openpyxl import Workbook
@@ -68,6 +70,34 @@ class ServiceTests(unittest.TestCase):
             self.assertIn('revoke',[row['action'] for row in c.get('/api/audit').json()])
             self.assertEqual(c.post('/api/logout',headers=h).status_code,200)
             self.assertEqual(c.get('/api/certificates').status_code,401)
+    def test_mfa_login_and_replay(self):
+        key=Fernet.generate_key().decode()
+        seed=base64.b32encode(b'12345678901234567890').decode()
+        self.assertEqual(code_at(seed,59//30),'287082') # RFC 6238 SHA-1 vector, six digits
+        self.assertIsNone(matching_step(seed,'287082',59,last=1))
+        self.assertIsNone(decrypt_seed(cipher(Fernet.generate_key().decode()),encrypt_seed(cipher(key),seed)))
+        uid=str(uuid.uuid4())
+        with self.db.connection() as c:
+            self.db.query(c,'INSERT INTO staff(id,username,password_hash,role) VALUES(?,?,?,?)',(uid,'mfa-user',password_hash(PASSWORD),'admin'))
+            self.db.query(c,'INSERT INTO staff_mfa VALUES(?,?,?)',(uid,encrypt_seed(cipher(key),seed),-1))
+        origin='https://synthetic.example' if self.db.pg else ORIGIN
+        app=create_app(self.db.url,origin,self.db.pg,mfa_key=key)
+        with TestClient(app,base_url=origin) as c:
+            data={'username':'mfa-user','password':PASSWORD}
+            h={'Origin':origin}
+            self.assertEqual(c.post('/api/login',json=data,headers=h).status_code,401)
+            self.assertEqual(c.post('/api/login',json={**data,'otp':'abcdef'},headers=h).status_code,401)
+            if self.db.pg:
+                self.assertEqual(c.post('/api/login',json={'username':'test-admin','password':PASSWORD},headers=h).status_code,401)
+            code=code_at(seed,int(time.time())//30)
+            r=c.post('/api/login',json={**data,'otp':code},headers=h)
+            self.assertEqual(r.status_code,200,r.text)
+            if self.db.pg:self.assertIn('Secure',r.headers['set-cookie'])
+            self.assertEqual(c.post('/api/login',json={**data,'otp':code},headers=h).status_code,401)
+            self.assertEqual(c.get('/api/session').status_code,200)
+            with self.db.connection() as conn:
+                factor=self.db.query(conn,'SELECT encrypted_seed FROM staff_mfa WHERE staff_id=?',(uid,)).fetchone()
+                self.assertNotIn(seed,factor['encrypted_seed'])
     def test_production_fails_closed(self):
         with self.assertRaises(RuntimeError):
             create_app('sqlite:///not-production.sqlite','https://example.org',True)

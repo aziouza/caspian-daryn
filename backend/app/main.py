@@ -9,6 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, Field, field_validator, ConfigDict
 from .db import Database
 from .security import password_hash, password_ok, token_hash, valid_username
+from .mfa import cipher, decrypt_seed, matching_step
 from .documents import qr_image, pdf_document
 
 STATIC=Path(__file__).parent/'static'
@@ -17,6 +18,7 @@ FIELDS=('number','recipient','kind','issuer','purpose','achievement','issued_on'
 class Login(BaseModel):
     username: str=Field(max_length=64)
     password: str=Field(max_length=256)
+    otp: str=Field(default='',max_length=6)
 class Certificate(BaseModel):
     model_config=ConfigDict(extra='forbid',str_strip_whitespace=True)
     number: str=Field(default='',max_length=80)
@@ -40,7 +42,7 @@ class Certificate(BaseModel):
 class Lookup(BaseModel):
     code: uuid.UUID
 
-def create_app(database_url=None, origin=None, production=None, font_dir=None):
+def create_app(database_url=None, origin=None, production=None, font_dir=None, mfa_key=None):
     production=os.getenv('APP_ENV','development')=='production' if production is None else production
     database_url=database_url or os.getenv('DATABASE_URL','sqlite:///./private-data/caspian.db')
     origin=(origin or os.getenv('APP_ORIGIN','http://localhost:8000')).rstrip('/')
@@ -51,6 +53,9 @@ def create_app(database_url=None, origin=None, production=None, font_dir=None):
         raise RuntimeError('Production requires HTTPS origin and PostgreSQL')
     if not production and (parsed.hostname not in ('localhost','127.0.0.1','::1') or parsed.scheme!='http'):
         raise RuntimeError('Development origin must be localhost HTTP')
+    key=mfa_key if mfa_key is not None else os.getenv('MFA_ENCRYPTION_KEY','')
+    if production and not key:raise RuntimeError('Production requires MFA_ENCRYPTION_KEY')
+    box=cipher(key) if key else None
     font_dir=Path(font_dir or os.getenv('FONT_DIR',str(Path(__file__).resolve().parents[2]/'assets/fonts')))
     db=Database(database_url)
     cookie='__Host-cd_session' if production else 'cd_session'
@@ -91,7 +96,9 @@ def create_app(database_url=None, origin=None, production=None, font_dir=None):
         token=request.cookies.get(cookie,'')
         if not token or len(token)>128:raise HTTPException(401,'Authentication required')
         with db.connection() as c:
-            row=query(c,'SELECT s.token_hash,s.csrf,u.id,u.username,u.role FROM sessions s JOIN staff u ON s.staff_id=u.id WHERE s.token_hash=? AND s.expires>? AND u.active=1',(token_hash(token),int(time.time()))).fetchone()
+            sql='SELECT s.token_hash,s.csrf,u.id,u.username,u.role FROM sessions s JOIN staff u ON s.staff_id=u.id WHERE s.token_hash=? AND s.expires>? AND u.active=1'
+            if production:sql+=' AND EXISTS (SELECT 1 FROM staff_mfa m WHERE m.staff_id=u.id)'
+            row=query(c,sql,(token_hash(token),int(time.time()))).fetchone()
         if not row:raise HTTPException(401,'Authentication required')
         return dict(row)
     def write_session(request:Request,actor=Depends(session)):
@@ -139,6 +146,15 @@ def create_app(database_url=None, origin=None, production=None, font_dir=None):
         if not user or not ok:raise HTTPException(401,'Invalid credentials')
         token=secrets.token_urlsafe(32);csrf=secrets.token_urlsafe(32); now=int(time.time())
         with db.connection() as c:
+            factor=query(c,'SELECT * FROM staff_mfa WHERE staff_id=?',(user['id'],)).fetchone()
+            if factor:
+                seed=decrypt_seed(box,factor['encrypted_seed']) if box else None
+                step=matching_step(seed,data.otp,now,factor['last_step']) if seed else None
+                if step is None:raise HTTPException(401,'Invalid credentials')
+                changed=query(c,'UPDATE staff_mfa SET last_step=? WHERE staff_id=? AND last_step<? AND encrypted_seed=?',(step,user['id'],step,factor['encrypted_seed']))
+                if changed.rowcount!=1:raise HTTPException(401,'Invalid credentials')
+            elif production:
+                raise HTTPException(401,'Invalid credentials')
             query(c,'DELETE FROM sessions WHERE expires<?',(now,))
             old=request.cookies.get(cookie)
             if old and len(old)<=128:query(c,'DELETE FROM sessions WHERE token_hash=?',(token_hash(old),))

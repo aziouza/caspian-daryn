@@ -51,10 +51,12 @@ jobs:
           APP_ORIGIN: https://synthetic.example
           POSTGRES_OWNER_PASSWORD: ci_owner_synthetic_only
           POSTGRES_PASSWORD: ci_app_synthetic_only
+          MFA_ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=
         run: |
-          trap 'docker compose down -v' EXIT
+          trap 'docker compose logs --tail 80; docker compose down -v' EXIT
           docker compose up -d --build
           curl --retry 30 --retry-delay 2 --retry-connrefused --fail http://127.0.0.1:8000/health
           test "$(docker compose exec -T db psql -U caspian_owner -d caspian -Atc "SELECT rolsuper FROM pg_roles WHERE rolname='caspian_app'")" = f
           test -z "$(docker compose port db 5432 2>/dev/null || true)"
           echo "PASS: production container health, non-superuser app role, no public database port"
+          bash ops/ci-backup-restore.sh

@@ -7,6 +7,9 @@ SCHEMA = [
 """CREATE TABLE IF NOT EXISTS staff (
  id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL,
  role TEXT NOT NULL CHECK(role IN ('admin','operator')), active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)))""",
+"""CREATE TABLE IF NOT EXISTS staff_mfa (
+ staff_id TEXT PRIMARY KEY REFERENCES staff(id) ON DELETE CASCADE,
+ encrypted_seed TEXT NOT NULL, last_step BIGINT NOT NULL DEFAULT -1)""",
 """CREATE TABLE IF NOT EXISTS sessions (
  token_hash TEXT PRIMARY KEY, staff_id TEXT NOT NULL REFERENCES staff(id) ON DELETE CASCADE,
  csrf TEXT NOT NULL, expires BIGINT NOT NULL)""",

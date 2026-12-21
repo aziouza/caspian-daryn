@@ -1,0 +1,11 @@
+[Unit]
+Description=Caspian Daryn encrypted PostgreSQL backup
+Requires=docker.service
+After=docker.service
+[Service]
+Type=oneshot
+# Adjust to approved deployment path and trusted backup service account.
+WorkingDirectory=/opt/caspian-daryn/backend
+EnvironmentFile=/etc/caspian/backup.env
+ExecStart=/bin/bash /opt/caspian-daryn/backend/ops/backup.sh
+UMask=0077

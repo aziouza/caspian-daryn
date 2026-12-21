@@ -5,15 +5,19 @@ import uvicorn
 from playwright.sync_api import sync_playwright
 from app.main import create_app
 from app.security import password_hash
+from app.mfa import new_seed, code_at, encrypt_seed, cipher
+from cryptography.fernet import Fernet
 
 with tempfile.TemporaryDirectory() as tmp:
     sock=socket.socket();sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
     origin=f'http://127.0.0.1:{port}'
-    app=create_app('sqlite:///'+str(Path(tmp)/'browser.sqlite'),origin,False)
+    key=Fernet.generate_key().decode();seed=new_seed();uid=str(uuid.uuid4())
+    app=create_app('sqlite:///'+str(Path(tmp)/'browser.sqlite'),origin,False,mfa_key=key)
     db=app.state.db;db.init()
     password='synthetic-browser-only-passphrase!'
     with db.connection() as c:
-        db.query(c,'INSERT INTO staff(id,username,password_hash,role) VALUES(?,?,?,?)',(str(uuid.uuid4()),'browser-admin',password_hash(password),'admin'))
+        db.query(c,'INSERT INTO staff(id,username,password_hash,role) VALUES(?,?,?,?)',(uid,'browser-admin',password_hash(password),'admin'))
+        db.query(c,'INSERT INTO staff_mfa VALUES(?,?,?)',(uid,encrypt_seed(cipher(key),seed),-1))
     server=uvicorn.Server(uvicorn.Config(app,access_log=False,log_level='warning'))
     thread=threading.Thread(target=lambda:server.run(sockets=[sock]),daemon=True);thread.start()
     try:
@@ -30,6 +34,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 page.goto(origin+'/admin/')
             page.locator('#signin [name=username]').fill('browser-admin')
             page.locator('#signin [name=password]').fill(password)
+            page.locator('#signin [name=otp]').fill(code_at(seed,int(time.time())//30))
             page.locator('#signin button').click()
             page.locator('#workspace').wait_for(state='visible')
             for name,value in {'number':'BROWSER-TEST-001','recipient':'Сынақ Оқушы','issuer':'Demo Center','purpose':'Demo olympiad','issued_on':'2026-12-21'}.items():

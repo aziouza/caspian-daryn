@@ -23,9 +23,10 @@ services:
     environment:
       APP_ENV: production
       APP_ORIGIN: ${APP_ORIGIN:?set the real HTTPS origin}
+      MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?set a Fernet key}
       DATABASE_URL: postgresql://caspian_app:${POSTGRES_PASSWORD}@db:5432/caspian
     ports: ["127.0.0.1:8000:8000"]
-    networks: [private]
+    networks: [private, ingress]
     depends_on:
       db:
         condition: service_healthy
@@ -37,5 +38,6 @@ services:
 networks:
   private:
     internal: true
+  ingress: {}
 volumes:
   postgres_data:
