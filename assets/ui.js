@@ -1,3 +1,18 @@
+const requested=new URLSearchParams(location.search).get('view')
+const view=['info','practice'].includes(requested)?requested:location.hash==='#exams'?'practice':'home'
+for(const node of document.querySelectorAll('.hero,.quick,.briefing,.service-links'))node.hidden=view!=='home'
+for(const id of ['exams','guide','my-results'])document.getElementById(id).hidden=view!=='practice'
+document.getElementById('info-page').hidden=view!=='info'
+const activeRoute=document.querySelector('[data-route="'+view+'"]')
+activeRoute.setAttribute('aria-current','page')
+if(view!=='home'){
+ document.title=activeRoute.textContent+' · Caspian Daryn'
+ const title=document.querySelector(view==='info'?'.library h2':'#exams h2')
+ const heading=document.createElement('h1')
+ heading.textContent=title.textContent
+ title.replaceWith(heading)
+ for(const link of document.querySelectorAll('.languages a'))link.search='?view='+view
+}
 const search=document.querySelector('#search')
 let category='0'
 function filter(){
@@ -373,7 +388,7 @@ for(const feed of feeds){
 const guide=one('#guide'),personal=one('#my-results')
 register(guide,()=>{
  const choose=el('a',one('.hero-actions a').textContent,'btn')
- choose.href='#exams'
+ choose.href=view==='practice'?'#exams':one('[data-route="practice"]').href
  choose.onclick=()=>{modal.close();one('#search').focus()}
  openPanel(el('h2',guide.querySelector('h2').textContent),guide.querySelector('p').cloneNode(true),choose)
 })
@@ -519,7 +534,7 @@ function calendar(body,popup=false){
  prev.onclick=()=>move(-1);next.onclick=()=>move(1);draw()
  box.refreshDay=()=>{if(today!==aktauDay())draw()}
 }
-loaded.then(()=>{if(plans.length)calendar(one('#schedule'))})
+loaded.then(()=>{if(view==='home'&&plans.length)calendar(one('#schedule'))})
 setInterval(()=>document.querySelectorAll('.planner').forEach(p=>p.refreshDay()),60000)
 const topic=one('#topic')
 function findTopics(){
@@ -538,3 +553,25 @@ function findTopics(){
 topic.addEventListener('input',findTopics)
 loaded.then(findTopics)
 
+
+function renderBriefing(){
+ const headline=one('#headlines'),upcoming=one('#upcoming')
+ const news=Array.from(one('[data-feed="news"]').children).slice(0,2)
+ headline.replaceChildren(...news.map(node=>node.cloneNode(true)))
+ const today=aktauDay()
+ const active=plans.filter(e=>e.date<=today&&today<=e.endDate)
+ const next=plans.filter(e=>e.date>today)
+ const rows=[...active.slice(0,next.length?1:2),...next].slice(0,2)
+ upcoming.replaceChildren()
+ if(!rows.length)upcoming.append(el('p',tr('Жаңа іс-шаралар әзірге жарияланған жоқ.|Новых мероприятий пока нет.|No upcoming events published.')))
+ for(const row of rows){
+  const item=el('a','','event-link')
+  item.href='#events'
+  item.onclick=e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();sections.get('#events')()}}
+  const date=s=>s.split('-').reverse().join('.')
+  const when=row.date===row.endDate?date(row.date):date(row.date)+' – '+date(row.endDate)
+  item.append(el('small',when),el('strong',tr(row.title)))
+  upcoming.append(item)
+ }
+}
+if(view==='home')loaded.then(renderBriefing)
