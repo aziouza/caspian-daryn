@@ -248,6 +248,7 @@ function save(){
  showHistory()
 }
 function openPanel(...nodes){
+ modal.removeAttribute('closedby')
  panel.replaceChildren(...nodes)
  const heading=panel.querySelector('h1,h2')
  if(heading)heading.id='dialog-title'
@@ -255,6 +256,12 @@ function openPanel(...nodes){
  modal.scrollTop=0
 }
 one('#close').onclick=()=>modal.close()
+// Older browsers lack native dialog light dismissal.
+if(!('closedBy' in modal))modal.addEventListener('click',e=>{
+ if(e.target!==modal||modal.getAttribute('closedby')!=='any')return
+ const {left,right,top,bottom}=modal.getBoundingClientRect()
+ if(e.clientX<left||e.clientX>=right||e.clientY<top||e.clientY>=bottom)modal.close()
+})
 const scoreText=r=>r.score+' / '+tests[r.i].length
 function certificate(r){
  const cert=el('section','','cert'),name=el('h2'),label=el('label',tr('Лақап ат|Псевдоним|Alias')),input=el('input')
@@ -377,6 +384,7 @@ for(const feed of feeds){
  register(section,()=>{
   const body=el('div',preview.textContent,'entries')
   openPanel(el('h2',title),body)
+  if(feed.dataset.feed==='events')modal.setAttribute('closedby','any')
   loaded.then(()=>{
    body.replaceChildren(...Array.from(feed.children,node=>node.cloneNode(true)))
    if(feed.dataset.feed==='events'&&plans.length)calendar(body,true)
