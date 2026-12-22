@@ -18,7 +18,7 @@ with sync_playwright() as p:
         options["executable_path"] = os.environ["CHROMIUM_EXECUTABLE"]
     browser = p.chromium.launch(**options)
     for filename, lang, keyword, width in locales:
-        context = browser.new_context(viewport={"width": width, "height": 850})
+        context = browser.new_context(viewport={"width": width, "height": 850}, has_touch=width==360)
         page = context.new_page()
         page.set_default_timeout(10000)
         errors, writes, failed = [], [], []
@@ -74,7 +74,10 @@ with sync_playwright() as p:
             if not page.locator("dialog").is_visible():
                 link.click()
                 page.wait_for_timeout(250)
-            page.mouse.click(x, y)
+            if width == 360:
+                page.touchscreen.tap(x, y)
+            else:
+                page.mouse.click(x, y)
             page.locator("dialog").wait_for(state="hidden")
             tested += 1
         assert tested >= 2, "Backdrop margins not exercised"
@@ -93,7 +96,14 @@ with sync_playwright() as p:
             assert page.locator("dialog").is_visible()
             assert page.locator("#dialog-title").inner_text() == name
             page.wait_for_selector(".entries > *")
-            page.keyboard.press("Escape")
+            page.wait_for_timeout(220)
+            rect = page.locator("dialog").bounding_box()
+            assert rect and rect["x"] > 2
+            if width == 360:
+                page.touchscreen.tap(2, rect["y"] + rect["height"]/2)
+            else:
+                page.mouse.click(2, rect["y"] + rect["height"]/2)
+            page.locator("dialog").wait_for(state="hidden")
         page.click("#resources .section-trigger")
         page.wait_for_selector("dialog input[type=search]")
         page.fill("dialog input[type=search]", "Абай")
@@ -120,7 +130,13 @@ with sync_playwright() as p:
                    "x + y = 12, x − y = 4. xy = ?":"32","1/3 + 1/6 = ?":"1/2","2, 5, 10, 17, 26, ?":"37"}
         page.click('[data-test="0"]')
         first = set(page.locator("dialog legend").all_text_contents())
-        page.keyboard.press("Escape")
+        page.wait_for_timeout(250)
+        rect = page.locator("dialog").bounding_box()
+        if width == 360:
+            page.touchscreen.tap(2, rect["y"] + rect["height"]/2)
+        else:
+            page.mouse.click(2, rect["y"] + rect["height"]/2)
+        page.locator("dialog").wait_for(state="hidden")
         page.click('[data-test="0"]')
         second = set(page.locator("dialog legend").all_text_contents())
         assert {s.split(". ",1)[1] for s in first}.isdisjoint({s.split(". ",1)[1] for s in second})
