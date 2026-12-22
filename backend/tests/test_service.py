@@ -146,19 +146,18 @@ class ServiceTests(unittest.TestCase):
         with self.db.connection() as c:
             self.db.query(c,'INSERT INTO staff(id,username,password_hash,role) VALUES(?,?,?,?)',(uid,'mfa-user',password_hash(PASSWORD),'admin'))
             self.db.query(c,'INSERT INTO staff_mfa VALUES(?,?,?)',(uid,encrypt_seed(cipher(key),seed),-1))
-        origin='https://synthetic.example' if self.db.pg else ORIGIN
-        app=create_app(self.db.url,origin,self.db.pg,mfa_key=key)
+        # The shared integration DB is owned by the fixture user, not the production role.
+        # Production MFA and secure cookies are checked against Compose in deployed_flow.
+        origin=ORIGIN
+        app=create_app(self.db.url,origin,False,mfa_key=key)
         with TestClient(app,base_url=origin) as c:
             data={'username':'mfa-user','password':PASSWORD}
             h={'Origin':origin}
             self.assertEqual(c.post('/api/login',json=data,headers=h).status_code,401)
             self.assertEqual(c.post('/api/login',json={**data,'otp':'abcdef'},headers=h).status_code,401)
-            if self.db.pg:
-                self.assertEqual(c.post('/api/login',json={'username':'test-admin','password':PASSWORD},headers=h).status_code,401)
             code=code_at(seed,int(time.time())//30)
             r=c.post('/api/login',json={**data,'otp':code},headers=h)
             self.assertEqual(r.status_code,200,r.text)
-            if self.db.pg:self.assertIn('Secure',r.headers['set-cookie'])
             self.assertEqual(c.post('/api/login',json={**data,'otp':code},headers=h).status_code,401)
             self.assertEqual(c.get('/api/session').status_code,200)
             with self.db.connection() as conn:

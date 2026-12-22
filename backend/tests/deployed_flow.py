@@ -22,7 +22,8 @@ subprocess.run(
     ["docker", "compose", "exec", "-T", "db", "psql", "-v", "ON_ERROR_STOP=1",
      "-U", "caspian_owner", "-d", "caspian"],
     input=f"""INSERT INTO staff VALUES ('compose-test-staff','compose-test-admin','{hash_value}','admin',1);
-               INSERT INTO staff_mfa VALUES ('compose-test-staff','{encrypted}',-1);""",
+               INSERT INTO staff_mfa VALUES ('compose-test-staff','{encrypted}',-1);
+               INSERT INTO staff VALUES ('compose-no-mfa','compose-no-mfa','{hash_value}','operator',1);""",
     text=True, check=True, capture_output=True,
 )
 
@@ -30,6 +31,8 @@ with httpx.Client(base_url="http://127.0.0.1:8000", timeout=10, trust_env=False)
     headers = {"Origin": origin}
     forbidden = c.get("/api/certificates/page")
     assert forbidden.status_code == 401
+    rejected = c.post("/api/login", headers=headers, json={"username":"compose-no-mfa","password":password})
+    assert rejected.status_code == 401
     login = c.post("/api/login", headers=headers, json={
         "username":"compose-test-admin", "password":password,
         "otp":code_at(seed, int(time.time())//30),

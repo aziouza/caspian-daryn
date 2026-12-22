@@ -15,3 +15,6 @@ The public education portal and the certificate service are separate. Keep the p
 - Set a rollback decision point: if a check fails, keep real imports disabled and leave the public portal unchanged. Rehearse recovery of the previous stable service without exposing data.
 
 Record the date, verifier, evidence and sign-off for every check. Institution approval, paid hosting, final-domain connection and importing actual student records are separate actions.
+
+## Current dependency gate
+Keep the dependency audit enforced. On 2026-12-22 the scanner flagged the pinned Pillow version. The [maintainer advisory](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9) lists 13.1.0 as patched; a stable package newer than the currently listed 13.0.0 was not confirmed in the package registry. Do not waive the audit. Once an official patched package is available, pin it and rerun image/PDF and dependency checks before acceptance.
