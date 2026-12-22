@@ -3,7 +3,7 @@ from pathlib import Path
 from datetime import date
 from contextlib import asynccontextmanager
 from urllib.parse import urlparse
-from fastapi import FastAPI, HTTPException, Request, Response, Depends, File, UploadFile
+from fastapi import FastAPI, HTTPException, Request, Response, Depends, File, UploadFile, Query
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, Field, field_validator, ConfigDict
@@ -13,6 +13,7 @@ from .mfa import cipher, decrypt_seed, matching_step
 from .documents import qr_image, pdf_document
 from .limits import BoundedBodyMiddleware, MAX_UPLOAD
 from .imports import validate_xlsx, MAX_ROWS, MAX_COLUMNS
+from .migrate import verify_runtime
 
 STATIC=Path(__file__).parent/'static'
 FIELDS=('number','recipient','kind','issuer','purpose','achievement','issued_on','disclose_name')
@@ -63,7 +64,10 @@ def create_app(database_url=None, origin=None, production=None, font_dir=None, m
     dummy=password_hash(secrets.token_hex(24))
     @asynccontextmanager
     async def lifespan(app):
-        db.init()
+        if production:
+            verify_runtime(db)
+        else:
+            db.init()
         yield
     app=FastAPI(title='Caspian Daryn',docs_url=None,redoc_url=None,openapi_url=None,lifespan=lifespan)
     app.add_middleware(BoundedBodyMiddleware)
@@ -178,6 +182,27 @@ def create_app(database_url=None, origin=None, production=None, font_dir=None, m
         with db.connection() as c:
             rows=query(c,'SELECT code,number,recipient,revoked FROM certificates ORDER BY created_at DESC,code LIMIT 200').fetchall()
         return [dict(r) for r in rows]
+    @app.get('/api/certificates/page')
+    def page_docs(cursor: str | None=Query(default=None,max_length=60),
+                  size: int=Query(default=50,ge=1,le=100),actor=Depends(session)):
+        sql='SELECT code,number,recipient,revoked,created_at FROM certificates'
+        params=()
+        if cursor is not None:
+            try:
+                timestamp,code=cursor.split('.',1)
+                ts=int(timestamp)
+                if ts<0 or ts>9223372036854775807 or str(ts)!=timestamp:
+                    raise ValueError('Invalid timestamp')
+                code=str(uuid.UUID(code))
+            except (ValueError, AttributeError):
+                raise HTTPException(422,'Invalid page cursor')
+            sql+=' WHERE (created_at < ? OR (created_at = ? AND code > ?))'
+            params=(ts,ts,code)
+        with db.connection() as c:
+            rows=query(c,sql+' ORDER BY created_at DESC,code LIMIT ?',(*params,size+1)).fetchall()
+        more=len(rows)>size
+        results=[{k:r[k] for k in ('code','number','recipient','revoked')} for r in rows[:size]]
+        return {'items':results,'next_cursor':f"{rows[size-1]['created_at']}.{rows[size-1]['code']}" if more else None}
     @app.post('/api/certificates',status_code=201)
     def issue(data:Certificate,actor=Depends(write_session)):
         return issue_many([data],actor)[0]

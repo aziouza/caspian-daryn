@@ -18,6 +18,9 @@ with tempfile.TemporaryDirectory() as tmp:
     with db.connection() as c:
         db.query(c,'INSERT INTO staff(id,username,password_hash,role) VALUES(?,?,?,?)',(uid,'browser-admin',password_hash(password),'admin'))
         db.query(c,'INSERT INTO staff_mfa VALUES(?,?,?)',(uid,encrypt_seed(cipher(key),seed),-1))
+        for i in range(55):
+            db.query(c,'INSERT INTO certificates(code,number,recipient,kind,issuer,purpose,achievement,issued_on,created_by,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)',
+                     (str(uuid.UUID(int=i+1)),f'BROWSER-PAGE-{i:02d}','Synthetic Student','certificate','Demo','Test','','2026-12-21',uid,1))
     server=uvicorn.Server(uvicorn.Config(app,access_log=False,log_level='warning'))
     thread=threading.Thread(target=lambda:server.run(sockets=[sock]),daemon=True);thread.start()
     try:
@@ -40,10 +43,15 @@ with tempfile.TemporaryDirectory() as tmp:
             for name,value in {'number':'BROWSER-TEST-001','recipient':'Сынақ Оқушы','issuer':'Demo Center','purpose':'Demo olympiad','issued_on':'2026-12-21'}.items():
                 page.locator('#issue [name='+name+']').fill(value)
             page.locator('#issue button').click()
-            page.locator('#records tr').wait_for()
-            assert 'BROWSER-TEST-001' in page.locator('#records').inner_text()
+            issued=page.locator('#records tr').filter(has_text='BROWSER-TEST-001')
+            issued.wait_for()
+            page.locator('#nextPage').click()
+            page.get_by_text('2-бет',exact=True).wait_for()
+            assert page.locator('#records tr').count()==6
+            page.locator('#previousPage').click()
+            issued.wait_for()
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-            path=page.locator('#records a').first.get_attribute('href')
+            path=issued.locator('a').first.get_attribute('href')
             code=path.split('/')[-2]
             assert page.request.get(origin+path).body().startswith(b'\x89PNG')
             assert page.request.get(origin+path.replace('/qr','/pdf')).body().startswith(b'%PDF')
@@ -52,7 +60,7 @@ with tempfile.TemporaryDirectory() as tmp:
             verifier.locator('#results dd').first.wait_for()
             assert 'С*** О***' in verifier.locator('#results').inner_text()
             page.on('dialog',lambda d:d.accept())
-            page.locator('#records button').click()
+            issued.locator('button').click()
             page.get_by_text('Құжат жойылды.',exact=True).wait_for()
             verifier.reload();verifier.get_by_text('Жойылған',exact=True).wait_for()
             assert verifier.locator('#results dd').count()==0

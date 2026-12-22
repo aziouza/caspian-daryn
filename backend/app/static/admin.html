@@ -15,6 +15,6 @@
 <label class="inline"><input type="checkbox" name="disclose_name"> Рұқсат болғанда ғана аты-жөнін ашық көрсету</label>
 <button>Құжат жасау</button></form></section>
 <section class="panel"><h2>Excel / CSV импорттау</h2><p>Максимум 500 жазба, 5 МБ. Қате немесе қайталанатын нөмір болса, ешбір жазба сақталмайды.</p><form id="import"><label>Файл<input name="file" type="file" accept=".csv,.xlsx" required></label><button>Импорттау</button></form><button class="secondary" id="template">CSV үлгісін алу</button></section>
-</div><section class="panel"><div class="heading"><h2>Соңғы 200 құжат</h2><button class="secondary" id="refresh">Жаңарту</button></div><div class="tablewrap"><table><thead><tr><th>№</th><th>Аты-жөні</th><th>Күйі</th><th>Әрекет</th></tr></thead><tbody id="records"></tbody></table></div></section>
+</div><section class="panel"><div class="heading"><h2>Құжаттар</h2><button class="secondary" id="refresh">Жаңарту</button></div><div class="tablewrap"><table><thead><tr><th>№</th><th>Аты-жөні</th><th>Күйі</th><th>Әрекет</th></tr></thead><tbody id="records"></tbody></table></div><nav aria-label="Құжат беттері"><button class="secondary" id="previousPage" disabled>Алдыңғы бет</button> <span id="pageNumber" aria-live="polite"></span> <button class="secondary" id="nextPage" disabled>Келесі бет</button></nav></section>
 <section id="audit" class="panel" hidden><h2>Әрекеттер журналы</h2><button id="auditRefresh" class="secondary">Жаңарту</button><ul id="auditRows"></ul></section>
 </div></main></body></html>

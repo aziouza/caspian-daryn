@@ -25,7 +25,10 @@ def main():
     key=os.environ.get('MFA_ENCRYPTION_KEY','')
     if os.getenv('APP_ENV')=='production' and not key:raise SystemExit('MFA_ENCRYPTION_KEY required')
     box=cipher(key) if key else None
-    db=Database(os.environ.get('DATABASE_URL','sqlite:///./private-data/caspian.db'));db.init()
+    db=Database(os.environ.get('DATABASE_URL','sqlite:///./private-data/caspian.db'))
+    if os.getenv('APP_ENV')=='production':
+        if not db.pg:raise SystemExit('Production staff management requires PostgreSQL')
+    else:db.init()
     if args.reset_mfa or args.disable:
         with db.connection() as c:
             user=db.query(c,'SELECT id FROM staff WHERE username=?',(username,)).fetchone()

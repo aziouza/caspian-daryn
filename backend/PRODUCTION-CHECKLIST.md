@@ -1,0 +1,17 @@
+# Caspian Daryn certificate service: release checklist
+
+The public education portal and the certificate service are separate. Keep the public portal up and the official verification link disabled until the certificate service is accepted. Passing synthetic CI is not production approval.
+
+## Before selecting a server
+- Institution names the service owner, approves staff roles, retention and what a public verification link may disclose, and confirms the approved Kazakhstan hosting and backup locations.
+- Decide the permanent HTTPS verification origin before printing official QR codes. Confirm access to domain/DNS, an infrastructure owner, an independent assessor and recovery contacts.
+- Approve the official diploma/PDF layouts and the intended certificate number format. Review language, accessibility and disclosure on a phone using synthetic records.
+
+## Before any official record or QR
+- Keep secrets outside Git; generate distinct database owner/runtime credentials and an MFA encryption key. Store recovery material separately under approved access controls.
+- Install the HTTPS reverse proxy using the final domain, firewall the database and internal service, and restrict staff routes to the agreed staff network or identity layer. Verify anonymous access is limited to the intentional public verification and health surface.
+- Rehearse a restore to an isolated empty database, apply migrations as the owner and verify the application's restricted login, checksums, sample lookups and revocations. Confirm scheduled encrypted backups are copied off-server and alert on failure.
+- Test staff enrollment, operator/admin role separation, MFA recovery, password/session revocation, mobile QR/PDF, import rejection and audit history with sample records. Confirm exact allowed public fields. Have an independent reviewer sign off and check agreed response times on the staging host.
+- Set a rollback decision point: if a check fails, keep real imports disabled and leave the public portal unchanged. Rehearse recovery of the previous stable service without exposing data.
+
+Record the date, verifier, evidence and sign-off for every check. Institution approval, paid hosting, final-domain connection and importing actual student records are separate actions.

@@ -1,10 +1,10 @@
 name: Self-hosted backend tests
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'backend/self-hosted-certificate-mvp']
     paths: ['backend/**', '.github/workflows/backend-quality.yml']
   push:
-    branches: ['backend/self-hosted-certificate-mvp']
+    branches: ['backend/self-hosted-certificate-mvp', 'backend/readiness-*']
     paths: ['backend/**', '.github/workflows/backend-quality.yml']
 permissions:
   contents: read
@@ -65,8 +65,11 @@ jobs:
           docker compose up -d --build
           curl --retry 30 --retry-delay 2 --retry-all-errors --connect-timeout 2 --max-time 5 --fail http://127.0.0.1:8000/health
           test "$(docker compose exec -T db psql -U caspian_owner -d caspian -Atc "SELECT rolsuper FROM pg_roles WHERE rolname='caspian_app'")" = f
+          test "$(docker compose exec -T db psql -U caspian_owner -d caspian -Atc "SELECT has_schema_privilege('caspian_app','public','CREATE') OR has_table_privilege('caspian_app','public.staff','UPDATE') OR has_table_privilege('caspian_app','public.audit_log','DELETE')")" = f
+          test "$(docker compose exec -T db psql -U caspian_owner -d caspian -Atc "SELECT max(version) FROM public.schema_version")" = 1
           test -z "$(docker compose port db 5432 2>/dev/null || true)"
           echo "PASS: production container health, non-superuser app role, no public database port"
+          CASPIAN_CI_DISPOSABLE=1 python -m tests.deployed_flow
           bash ops/ci-backup-restore.sh
   dependency-audit:
     runs-on: ubuntu-24.04

@@ -107,6 +107,35 @@ class ServiceTests(unittest.TestCase):
             self.assertIn('revoke',[row['action'] for row in c.get('/api/audit').json()])
             self.assertEqual(c.post('/api/logout',headers=h).status_code,200)
             self.assertEqual(c.get('/api/certificates').status_code,401)
+    def test_document_pagination(self):
+        with TestClient(self.app) as c:
+            self.assertEqual(c.get('/api/certificates/page').status_code,401)
+            self.login(c,'test-operator')
+            with self.db.connection() as conn:
+                actor=self.db.query(conn,'SELECT id FROM staff WHERE username=?',('test-operator',)).fetchone()['id']
+                for i in range(205):
+                    self.db.query(conn,'INSERT INTO certificates(code,number,recipient,kind,issuer,purpose,achievement,issued_on,created_by,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)',
+                        (str(uuid.UUID(int=i+300)),f'PAGE-{i:03d}','Synthetic Student','certificate','Synthetic Org','Test','','2026-12-21',actor,2140000000))
+            try:
+                url='/api/certificates/page'
+                for params in ({'size':0},{'size':101},{'cursor':'unknown'},{'cursor':'9223372036854775808.'+str(uuid.UUID(int=1))}):
+                    self.assertEqual(c.get(url,params=params).status_code,422)
+                found=[]; cursor=None
+                for _ in range(8):
+                    params={'size':50}
+                    if cursor:params['cursor']=cursor
+                    result=c.get(url,params=params)
+                    self.assertEqual(result.status_code,200,result.text)
+                    data=result.json()
+                    found.extend(r['number'] for r in data['items'] if r['number'].startswith('PAGE-'))
+                    for row in data['items']:self.assertEqual(set(row),{'code','number','recipient','revoked'})
+                    cursor=data['next_cursor']
+                    if not cursor:break
+                self.assertEqual(found,[f'PAGE-{i:03d}' for i in range(205)])
+                self.assertIsNone(cursor)
+            finally:
+                with self.db.connection() as conn:self.db.query(conn,'DELETE FROM certificates WHERE created_at=?',(2140000000,))
+
     def test_mfa_login_and_replay(self):
         key=Fernet.generate_key().decode()
         seed=base64.b32encode(b'12345678901234567890').decode()

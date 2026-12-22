@@ -26,6 +26,7 @@ SCHEMA = [
 """CREATE TABLE IF NOT EXISTS rate_limits (
  bucket TEXT PRIMARY KEY, hits INTEGER NOT NULL, expires BIGINT NOT NULL)""",
 "CREATE INDEX IF NOT EXISTS certificates_created ON certificates(created_at)",
+"CREATE INDEX IF NOT EXISTS certificates_page ON certificates(created_at DESC,code ASC)",
 "CREATE INDEX IF NOT EXISTS sessions_expires ON sessions(expires)",
 "CREATE INDEX IF NOT EXISTS rate_limits_expires ON rate_limits(expires)",
 ]

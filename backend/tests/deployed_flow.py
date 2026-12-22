@@ -1,0 +1,57 @@
+"""Functional checks on the disposable Compose CI service only."""
+import os
+import subprocess
+import time
+
+import httpx
+
+from app.mfa import cipher, code_at, encrypt_seed, new_seed
+from app.security import password_hash
+
+
+if os.environ.get("CASPIAN_CI_DISPOSABLE") != "1" or os.environ.get("APP_ORIGIN") != "https://synthetic.example":
+    raise SystemExit("Only the disposable CI Compose stack is supported")
+
+origin = os.environ["APP_ORIGIN"]
+password = "synthetic-compose-only-long-password!"
+seed = new_seed()
+hash_value = password_hash(password)
+encrypted = encrypt_seed(cipher(os.environ["MFA_ENCRYPTION_KEY"]), seed)
+assert "'" not in encrypted and "'" not in hash_value
+subprocess.run(
+    ["docker", "compose", "exec", "-T", "db", "psql", "-v", "ON_ERROR_STOP=1",
+     "-U", "caspian_owner", "-d", "caspian"],
+    input=f"""INSERT INTO staff VALUES ('compose-test-staff','compose-test-admin','{hash_value}','admin',1);
+               INSERT INTO staff_mfa VALUES ('compose-test-staff','{encrypted}',-1);""",
+    text=True, check=True, capture_output=True,
+)
+
+with httpx.Client(base_url="http://127.0.0.1:8000", timeout=10, trust_env=False) as c:
+    headers = {"Origin": origin}
+    forbidden = c.get("/api/certificates/page")
+    assert forbidden.status_code == 401
+    login = c.post("/api/login", headers=headers, json={
+        "username":"compose-test-admin", "password":password,
+        "otp":code_at(seed, int(time.time())//30),
+    })
+    assert login.is_success, login.status_code
+    cookie = login.headers["set-cookie"].lower()
+    assert all(attr in cookie for attr in ("secure", "httponly", "samesite=strict"))
+    # Host loopback isolates this HTTP smoke test; public production must terminate HTTPS.
+    headers["Cookie"] = "__Host-cd_session=" + login.cookies["__Host-cd_session"]
+    headers["X-CSRF-Token"] = login.json()["csrf"]
+    issue = c.post("/api/certificates", headers=headers, json={
+        "number":"CI-COMPOSE-1", "kind":"certificate", "recipient":"Synthetic Example",
+        "issuer":"CI", "purpose":"Readiness", "issued_on":"2026-12-21",
+    })
+    assert issue.status_code == 201, issue.status_code
+    code = issue.json()["code"]
+    listed = c.get("/api/certificates/page", headers=headers)
+    assert listed.json()["items"][0]["code"] == code
+    lookup = c.post("/api/verify", headers={"Origin":origin}, json={"code":code})
+    assert lookup.json()["recipient"] == "S*** E***"
+    assert c.get("/api/audit", headers=headers).is_success
+    assert c.post(f"/api/certificates/{code}/revoke", headers=headers).is_success
+    assert c.post("/api/verify", headers={"Origin":origin}, json={"code":code}).json() == {"status":"revoked"}
+    assert c.post("/api/logout", headers=headers).is_success
+print("PASS: restricted runtime account, MFA login, secure cookie, issue, page, public verification, audit, revoke, logout")
