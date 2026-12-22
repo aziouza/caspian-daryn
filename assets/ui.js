@@ -255,6 +255,22 @@ function openPanel(...nodes){
  modal.scrollTop=0
 }
 one('#close').onclick=()=>modal.close()
+// Close only a primary pointer gesture that starts and ends on the backdrop.
+// Clicking padding or selecting/dragging text inside the panel must not close it.
+let backdropStart=false
+function onBackdrop(event){
+ if(event.target!==modal)return false
+ const rect=modal.getBoundingClientRect()
+ return event.clientX<rect.left||event.clientX>=rect.right||event.clientY<rect.top||event.clientY>=rect.bottom
+}
+modal.addEventListener('pointerdown',event=>{backdropStart=event.isPrimary&&event.button===0&&onBackdrop(event)})
+modal.addEventListener('pointercancel',()=>{backdropStart=false})
+modal.addEventListener('close',()=>{backdropStart=false})
+modal.addEventListener('click',event=>{
+ const dismiss=backdropStart&&onBackdrop(event)
+ backdropStart=false
+ if(dismiss&&modal.open)modal.close()
+})
 const scoreText=r=>r.score+' / '+tests[r.i].length
 function certificate(r){
  const cert=el('section','','cert'),name=el('h2'),label=el('label',tr('Лақап ат|Псевдоним|Alias')),input=el('input')

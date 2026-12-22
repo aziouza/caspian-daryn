@@ -54,6 +54,33 @@ with sync_playwright() as p:
         page.wait_for_selector("dialog input[type=search]")
         page.click("#close")
         assert page.locator("#info-page").is_visible()
+        # Backdrop dismissal uses actual coordinates, not a synthetic element click.
+        link = page.locator(".directory a").first
+        link.click()
+        page.locator("dialog").wait_for(state="visible")
+        page.wait_for_timeout(250)  # allow the short opening animation to settle
+        rect = page.locator("dialog").bounding_box()
+        assert rect
+        page.locator("#dialog-title").click()
+        assert page.locator("dialog").is_visible()
+        # Every available margin on desktop and mobile closes the same panel.
+        points = [(2, rect["y"] + rect["height"]/2),
+                  (width-2, rect["y"] + rect["height"]/2),
+                  (width/2, 2), (width/2, 848)]
+        tested = 0
+        for x, y in points:
+            if rect["x"] <= x < rect["x"] + rect["width"] and rect["y"] <= y < rect["y"] + rect["height"]:
+                continue
+            if not page.locator("dialog").is_visible():
+                link.click()
+                page.wait_for_timeout(250)
+            page.mouse.click(x, y)
+            page.locator("dialog").wait_for(state="hidden")
+            tested += 1
+        assert tested >= 2, "Backdrop margins not exercised"
+        link.click()
+        page.click("#close")
+        page.locator("dialog").wait_for(state="hidden")
         assert page.locator(".hero").is_hidden()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.fill("#topic", "ProEco")
