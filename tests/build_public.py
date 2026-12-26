@@ -10,9 +10,11 @@ out.mkdir(parents=True)
 files = [
     ".nojekyll", "index.html", "ru.html", "en.html",
     "assets/main.css", "assets/mangystau.css", "assets/ui.js",
+    "assets/winter.css", "assets/winter.js",
     "assets/caspian-daryn.webp", "assets/hero-students.webp", "assets/coast.svg",
     "assets/ornament.svg", "assets/tide.svg", "assets/fonts/IBM-Plex-Sans-Regular.ttf",
-    "assets/fonts/IBM-Plex-Sans-Bold.ttf", "assets/fonts/OFL.txt",
+    "assets/fonts/IBM-Plex-Sans-Bold.ttf", "assets/fonts/IBM-Plex-Sans-Regular.woff2",
+    "assets/fonts/IBM-Plex-Sans-Bold.woff2", "assets/fonts/OFL.txt",
     "data/content.json", "data/books.json", "verify/index.html",
     "certificates/config.js", "certificates/core.js", "certificates/i18n.js",
     "certificates/style.css", "certificates/verify.js",

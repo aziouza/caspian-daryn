@@ -1,9 +1,9 @@
 @font-face {
-  font-family: "IBM Plex Sans"; src: url("fonts/IBM-Plex-Sans-Regular.ttf") format("truetype");
+  font-family: "IBM Plex Sans"; src: url("fonts/IBM-Plex-Sans-Regular.woff2") format("woff2"), url("fonts/IBM-Plex-Sans-Regular.ttf") format("truetype");
   font-style: normal; font-weight: 400; font-display: swap;
 }
 @font-face {
-  font-family: "IBM Plex Sans"; src: url("fonts/IBM-Plex-Sans-Bold.ttf") format("truetype");
+  font-family: "IBM Plex Sans"; src: url("fonts/IBM-Plex-Sans-Bold.woff2") format("woff2"), url("fonts/IBM-Plex-Sans-Bold.ttf") format("truetype");
   font-style: normal; font-weight: 700; font-display: swap;
 }
 :root {

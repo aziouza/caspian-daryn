@@ -22,7 +22,7 @@ async function api(path, {method="GET",body,token,headers={}}={}){
   const h={apikey:config.key,"Content-Type":"application/json",...headers};
   if(token)h.Authorization="Bearer "+token;
   else if(!config.key.startsWith("sb_publishable_"))h.Authorization="Bearer "+config.key;
-  const res=await fetch(config.url.replace(/\/$/,"")+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",referrerPolicy:"no-referrer"});
+  const res=await fetch(config.url.replace(/\/$/,"")+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",referrerPolicy:"no-referrer",redirect:"error"});
   if(!res.ok){const e=new Error(res.status===401?"AUTH":res.status===409?"DUPLICATE":"API");e.status=res.status;throw e;}
   const text=await res.text();return text?JSON.parse(text):null;
 }
