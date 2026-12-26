@@ -29,3 +29,6 @@ In a Codex session opened in this repository, use `$impeccable init` to establis
 - Practice participation certificates are unofficial; names and scores entered there do not establish official achievement.
 
 Local checks: `python tests/portal_check.py`, `node tests/certificates-unit.cjs`, `node tests/verification-state.cjs`; install Playwright and run `python -m playwright install chromium` before the browser suite. Set CHROMIUM_EXECUTABLE only when a working system browser is available.
+
+## Classic layout performance
+The original IBM Plex Sans TTF fonts remain for PDF generation and older-browser fallbacks. The public portal and QR verifier prefer losslessly converted WOFF2 versions: same font glyph map and metrics, no added network dependency. The two compressed downloads total 146,220 bytes vs 436,448 bytes in TTF (66.5% smaller). Main layout, original logo, mountains and waves are unchanged.
