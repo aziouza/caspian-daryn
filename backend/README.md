@@ -24,10 +24,12 @@ A disposable PostgreSQL instance can be tested by setting TEST_DATABASE_URL to a
 - Both roles can issue, list, import and download documents; only administrators revoke and read audit history.
 - Public lookup is exact UUID only, with rate limits and no public search. Recipient names are masked by default; full disclosure requires a specific per-record choice and institutional authorization. Revocation returns status only.
 - XLSX/CSV import is atomic, up to 500 rows / 5 MB. Header: number,recipient,kind,issuer,purpose,achievement,issued_on,disclose_name. Required: recipient,kind,issuer,purpose,issued_on. ISO date; kind diploma/certificate; no formulas. Leading-zero numbers must be text in Excel.
-- QR PNG and PDF generated locally with IBM Plex fonts. QR uses the final origin plus /verify/#code=UUID. This basic PDF layout is not an approved institutional template.
+- QR PNG and vector PDF generated locally with IBM Plex fonts, without Pillow or ReportLab. Unsupported glyphs or overlong text fail closed. QR uses the final origin plus /verify/#code=UUID. This basic PDF layout is not an approved institutional template.
 - No public staff APIs without authentication; no default password; no real records or secrets in GitHub.
 
 ## Before production deployment
+
+See [PRODUCTION-RUNBOOK.md](PRODUCTION-RUNBOOK.md) for staged release, restricted reverse proxy, backup and independent acceptance steps.
 1. Obtain institution approval and a Kazakhstan-located VPS and backup storage; confirm data processing and disclosure rules. Do not transfer live student records to GitHub Actions.
 2. Review role permissions, retention and deletion procedures, verify mandatory TOTP MFA enrollment and recovery with the institution, external monitoring and password reset/revocation procedures. Review dependency versions and run independent security/penetration tests. This is a development baseline, not security certification.
 3. Copy .env.example to .env; generate two different strong URL-safe DB passwords (owner and restricted application role) and set APP_ORIGIN to the **actual** staff/verification HTTPS origin. Never publish .env. Production refuses SQLite, non-HTTPS origin, and missing MFA encryption key. Generate the MFA Fernet key as indicated in .env.example and keep an encrypted copy separately; losing it requires staff MFA re-enrollment. Avoid changing the origin after printing QR codes.

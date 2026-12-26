@@ -89,6 +89,23 @@ class ServiceTests(unittest.TestCase):
             self.assertTrue(c.get(path+'/qr').content.startswith(b'\x89PNG'))
             response=c.get(path+'/pdf');self.assertEqual(response.status_code,200,response.text[:100] if response.status_code!=200 else '')
             self.assertTrue(response.content.startswith(b'%PDF'))
+            # Seed only synthetic rate-limit buckets at the current minute to avoid
+            # expensive repeated PDF rendering; verify the actual HTTP rejection.
+            from unittest.mock import patch
+            from app.security import token_hash
+            with self.db.connection() as conn:
+                staff_id=self.db.query(conn,"SELECT id FROM staff WHERE username=?",('test-admin',)).fetchone()['id']
+            now=int(time.time())
+            with patch('app.main.time.time',return_value=now):
+                for scope,maximum,suffix in [('qr-download',60,'/qr'),('pdf-download',30,'/pdf')]:
+                    bucket=token_hash(f'{scope}:all:{staff_id}:{now//60}')
+                    with self.db.connection() as conn:
+                        self.db.query(conn,'INSERT INTO rate_limits(bucket,hits,expires) VALUES(?,?,?) ON CONFLICT(bucket) DO UPDATE SET hits=excluded.hits,expires=excluded.expires',(bucket,maximum,(now//60+1)*60))
+                    limited=c.get(path+suffix)
+                    self.assertEqual(limited.status_code,429)
+                    self.assertIn('Retry-After',limited.headers)
+                    with self.db.connection() as conn:
+                        self.db.query(conn,'DELETE FROM rate_limits WHERE bucket=?',(bucket,))
             # Synthetic Excel import (atomic when duplicate).
             wb=Workbook(); ws=wb.active; ws.append(['number','recipient','kind','issuer','purpose','issued_on'])
             ws.append(['TEST-0002','Demo Student','certificate','Demo','Demo event','2026-12-21'])

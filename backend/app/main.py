@@ -284,12 +284,14 @@ def create_app(database_url=None, origin=None, production=None, font_dir=None, m
             if updated.rowcount:audit(c,actor['id'],'revoke',str(code))
         return {'status':'revoked'}
     @app.get('/api/certificates/{code}/qr')
-    def qr(code:uuid.UUID,actor=Depends(session)):
+    def qr(code:uuid.UUID,request:Request,actor=Depends(session)):
+        limit(request,'qr-download',60,60,actor['id'],per_ip=False)
         with db.connection() as c:row=find(c,code)
         if row['revoked']:raise HTTPException(409,'Document revoked')
         return Response(qr_image(link(code)),media_type='image/png',headers={'Content-Disposition':f'attachment; filename="{code}.png"'})
     @app.get('/api/certificates/{code}/pdf')
-    def pdf(code:uuid.UUID,actor=Depends(session)):
+    def pdf(code:uuid.UUID,request:Request,actor=Depends(session)):
+        limit(request,'pdf-download',30,60,actor['id'],per_ip=False)
         with db.connection() as c:row=find(c,code)
         if row['revoked']:raise HTTPException(409,'Document revoked')
         try:content=pdf_document(row,link(code),font_dir)

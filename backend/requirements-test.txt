@@ -1,3 +1,7 @@
 -r requirements.txt
 httpx==0.28.1
 playwright==1.57.0
+# Test-only independent decoding of generated PNG and rendered PDF QR.
+pypng==0.20220715.0
+pypdfium2==5.16.0
+zxing-cpp==3.2.2

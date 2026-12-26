@@ -1,0 +1,50 @@
+# EXAMPLE ONLY. Do not deploy unchanged. Place within the nginx http context.
+# Replace example.invalid and placeholder staff network, install actual TLS files.
+# Keep API bound to host loopback; do not expose PostgreSQL or container API port.
+limit_req_zone $binary_remote_addr zone=caspian_public:10m rate=10r/s;
+limit_req_zone $binary_remote_addr zone=caspian_staff:10m rate=5r/s;
+limit_conn_zone $binary_remote_addr zone=caspian_connections:10m;
+
+server {
+    listen 443 ssl;
+    server_name certificate.example.invalid;
+    ssl_certificate /etc/ssl/caspian/fullchain.pem;
+    ssl_certificate_key /etc/ssl/caspian/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    client_max_body_size 6m;
+    client_body_timeout 15s;
+    client_header_timeout 15s;
+    proxy_connect_timeout 5s;
+    proxy_read_timeout 30s;
+    limit_conn caspian_connections 15;
+    limit_req_status 429;
+    # Verification fragments stay in the browser; avoid request/URL logging anyway.
+    access_log off;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto https;
+
+    location = /verify/ {
+        limit_req zone=caspian_public burst=20 nodelay;
+        proxy_pass http://127.0.0.1:8000;
+    }
+    location = /api/verify {
+        limit_req zone=caspian_public burst=20 nodelay;
+        proxy_pass http://127.0.0.1:8000;
+    }
+    location ~ ^/static/(verify\.js|style\.css|caspian-daryn\.webp)$ {
+        limit_req zone=caspian_public burst=20 nodelay;
+        proxy_pass http://127.0.0.1:8000;
+    }
+    # Placeholder TEST-NET staff network deliberately grants no actual users.
+    # Replace with an approved VPN/identity gateway or trusted staff network.
+    location ~ ^/(admin/|api/(login|session|logout|certificates(?:/.*)?|audit)|static/admin\.js)$ {
+        allow 192.0.2.0/24;
+        deny all;
+        limit_req zone=caspian_staff burst=15 nodelay;
+        proxy_pass http://127.0.0.1:8000;
+    }
+    location / { return 404; }
+}

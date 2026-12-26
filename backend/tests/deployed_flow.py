@@ -79,6 +79,12 @@ with httpx.Client(base_url="http://127.0.0.1:8000", timeout=10, trust_env=False)
     })
     assert issue.status_code == 201, issue.status_code
     code = issue.json()["code"]
+    from pypdf import PdfReader
+    import io
+    png = c.get(f"/api/certificates/{code}/qr", headers=headers)
+    pdf = c.get(f"/api/certificates/{code}/pdf", headers=headers)
+    assert png.is_success and png.content.startswith(b"\x89PNG")
+    assert pdf.is_success and "Synthetic Example" in PdfReader(io.BytesIO(pdf.content)).pages[0].extract_text()
     listed = c.get("/api/certificates/page", headers=headers)
     assert listed.json()["items"][0]["code"] == code
     found = c.post("/api/certificates/search", headers=headers, json={"q":"CI-COMPOSE-1","status":"valid"})
