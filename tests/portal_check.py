@@ -57,3 +57,9 @@ books = json.loads((root / "data/books.json").read_text(encoding="utf-8"))["book
 assert len(books) == 100 and all(isinstance(row[0], str) and isinstance(row[1], list) for row in books)
 assert not any(row["title"].strip().lower() in {"test", "test1"} for row in data["news"])
 print("PASS: 100 catalogue entries, no known test news")
+
+# The public QR verifier must reuse the original institutional mark.
+verifier = (root / "verify/index.html").read_text(encoding="utf-8")
+assert 'src="../assets/caspian-daryn.webp"' in verifier and "<svg" not in verifier
+assert (root / "assets/caspian-daryn.webp").is_file()
+print("PASS: original logo on QR verification page")
