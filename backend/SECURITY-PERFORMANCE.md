@@ -40,3 +40,12 @@ References: OWASP Authentication and File Upload Cheat Sheets; openpyxl security
 - Reused the original Caspian Daryn logo from the portal (including the Docker build); tested mobile QR verification and staff workflow.
 - Local SQLite: 8 test groups passed, including unauthorized/CSRF rejection, literal wildcard, malformed cursor, filter, bounded pagination, and search injection-string regression. Real mobile Chromium passed issue, search and reset, QR PNG, PDF, verification, revocation and logout. PostgreSQL/Compose CI and dependency audit are still required.
 - PyPI index still reported Pillow 13.0.0 as the latest stable package on this date. Existing production dependency gate remains enforced; do not publish the service.
+
+## 2026-12-26: full local database and load regression
+- Public Portal quality gate reported success (PR #8).
+- SQLite and fresh local PostgreSQL 18.1 (UTF-8): 8 integration test groups each passed. An initial SQL_ASCII fixture failed login; production now refuses non-UTF-8 databases. Existing Compose uses PostgreSQL 16, so its separate CI remains necessary.
+- Runtime startup validates the full table grant contract, disallows elevated roles, role membership and database CREATE, and requires exact schema version. Synthetic PostgreSQL checks rejected additional staff INSERT, audit UPDATE, certificate DELETE/TRUNCATE, missing certificate SELECT, and the owner login.
+- Added an index for status + stable certificate pagination. Extended bounded load test to cover authenticated search and verify its projected fields.
+- Both databases processed 300 loopback HTTP requests against 500 synthetic records: 200 list, 40 search, 50 verify, and 10 duplicate issue attempts (1 success, 9 conflicts). Final observed p95 (ms), not a production SLO: SQLite list 745.10, search 140.30, verify 103.03, duplicate 97.50; PostgreSQL list 607.65, search 216.82, verify 177.98, duplicate 155.88. Browser workflow passed at 390px.
+- Runtime dependency audit with pip-audit 2.10.1 resolved 25 dependencies and reported one vulnerability in Pillow 13.0.0 (CVE-2026-137940, no fix version provided by this scanner). No exemption, no deployment.
+- CI now runs for staff branches and readiness PRs. Docker Compose + encrypted pg_dump/restore remain CI-only in this workspace (no Docker or pg_dump binaries). No production or real data.
