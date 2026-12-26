@@ -25,6 +25,7 @@ jobs:
           python tests/portal_check.py
           python -m unittest discover -s tests -p test_content_admin.py
           node --check assets/ui.js
+          node --check assets/winter.js
           node tests/certificates-unit.cjs
           node tests/verification-state.cjs
       - name: Install browser

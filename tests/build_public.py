@@ -11,7 +11,7 @@ files = [
     ".nojekyll", "index.html", "ru.html", "en.html",
     "assets/main.css", "assets/mangystau.css", "assets/ui.js",
     "assets/winter.css", "assets/winter.js",
-    "assets/caspian-daryn.webp", "assets/hero-students.webp", "assets/coast.svg",
+    "assets/caspian-daryn.webp", "assets/hero-students.webp", "assets/coast.svg", "assets/coast-winter.svg",
     "assets/ornament.svg", "assets/tide.svg", "assets/fonts/IBM-Plex-Sans-Regular.ttf",
     "assets/fonts/IBM-Plex-Sans-Bold.ttf", "assets/fonts/IBM-Plex-Sans-Regular.woff2",
     "assets/fonts/IBM-Plex-Sans-Bold.woff2", "assets/fonts/OFL.txt",

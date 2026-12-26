@@ -1,12 +1,11 @@
-// Small seasonal enhancement; no tracking, external scripts or animation timer.
+// Seasonal styling for every portal view. No network requests or animation timers.
 (() => {
   "use strict";
-  const now = new Date();
-  const month = now.getMonth();
-  if (!(month === 11 || (month === 0 && now.getDate() <= 15))) return;
+  const month = new Date().getMonth();
+  if (![11, 0, 1].includes(month)) return;
   const header = document.querySelector("header");
-  const hero = document.querySelector(".hero");
-  if (!header || !hero) return;
+  if (!header) return;
+  document.body.classList.add("winter-mode");
   const decoration = (className, count) => {
     const wrapper = document.createElement("div");
     wrapper.className = className;
@@ -15,8 +14,12 @@
     return wrapper;
   };
   header.append(decoration("winter-garland", 28));
-  if (hero.hidden) return;
-  const snow = decoration("winter-snow", 16);
+  const footer = document.querySelector("footer");
+  if (footer) {
+    footer.append(decoration("winter-garland", 28));
+    footer.append(decoration("winter-forest", 4));
+  }
+  const snow = decoration("winter-snow", 24);
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const contrast = window.matchMedia("(forced-colors: active)");
   const labels = {
@@ -48,6 +51,6 @@
   });
   motion.addEventListener("change", render);
   contrast.addEventListener("change", render);
-  hero.append(snow, toggle);
+  document.body.append(snow, toggle);
   render();
 })();

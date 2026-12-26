@@ -1,5 +1,6 @@
 """Real-browser regression suite; uses an isolated browser context per locale."""
 import json
+from datetime import datetime
 import os
 import sys
 from urllib.parse import urljoin
@@ -25,9 +26,25 @@ with sync_playwright() as p:
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("request", lambda r: writes.append(r.method) if r.method not in ("GET", "HEAD") else None)
         page.on("requestfailed", lambda r: failed.append(r.url))
+        page.clock.set_fixed_time(datetime(2026, 12, 26, 12, 0))
         assert page.goto(urljoin(base, filename)).ok
         page.wait_for_selector("#schedule .planner")
         assert page.locator("html").get_attribute("lang") == lang
+        assert page.locator("body").evaluate("e => e.classList.contains('winter-mode')")
+        assert page.locator(".winter-garland").count() == 2
+        assert page.locator(".winter-forest i").count() == 4
+        assert page.locator(".winter-snow").is_visible()
+        assert page.locator(".winter-snow").evaluate("e => getComputedStyle(e).pointerEvents") == "none"
+        page.click(".winter-toggle")
+        assert page.locator(".winter-snow").is_hidden()
+        page.reload()
+        assert page.locator(".winter-snow").is_hidden()
+        page.click(".winter-toggle")
+        assert page.locator(".winter-snow").is_visible()
+        page.emulate_media(reduced_motion="reduce")
+        assert page.locator(".winter-snow").is_hidden()
+        page.emulate_media(reduced_motion="no-preference")
+        page.locator(".winter-snow").wait_for(state="visible")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert sorted(map(int, page.locator(".practice").evaluate_all("els=>els.map(e=>e.dataset.test)"))) == subjects
         assert page.locator(".section-trigger").count() == 32
@@ -85,6 +102,7 @@ with sync_playwright() as p:
         page.click("#close")
         page.locator("dialog").wait_for(state="hidden")
         assert page.locator(".hero").is_hidden()
+        assert page.locator(".winter-snow").is_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.fill("#topic", "ProEco")
         assert page.locator('.directory a[href="#science"]').is_visible()

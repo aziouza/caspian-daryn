@@ -1,33 +1,61 @@
-/* Temporary winter decorations: no layout changes, no remote assets. */
+/* Winter edition: existing identity, frost, festive lights and page-wide snow. */
 @media screen {
+  body.winter-mode {
+    --paper:#eef7fc; --mist:linear-gradient(125deg,#faffff,#e0eff8);
+    --ice:linear-gradient(120deg,#f8fcff,#d9eaf7);
+    --sand:linear-gradient(125deg,#fffdf5,#f0e8d6);
+    background:radial-gradient(ellipse 70% 550px at 0% 20%,#c5e3f2a0,transparent),
+      radial-gradient(ellipse 65% 600px at 100% 45%,#d9eafa,transparent),
+      linear-gradient(#f7fcff,#eef5fc 45%,#e3f1f8 90%,#f8fdff);
+  }
+  .winter-mode header {position:relative;background:linear-gradient(110deg,#071e40,#174363 55%,#075f71);color:#f4fdff;box-shadow:0 6px 20px #12375a26}
+  .winter-mode header .brand,.winter-mode header .languages a {color:#f4fdff}
+  .winter-mode header .languages a[aria-current],.winter-mode header .lang.active {color:#073651}
+  .winter-mode header .bar {padding-top:22px}
+  .winter-mode header::after {background:linear-gradient(90deg,#bdebf5,#fff 30%,#e8cf87 55%,#c1edfa);height:3px}
+  .winter-mode .hero {background:linear-gradient(112deg,#092440,#17496e 58%,#147789);box-shadow:0 16px 35px -18px #06274e90,inset 0 2px #e7f8ff}
+  .winter-mode .hero-copy::before {opacity:.73;background:radial-gradient(ellipse at 100% 100%,#88d3e25c,transparent 70%),url("ornament.svg") right 5% top / 40px 80px repeat-y}
+  .winter-mode .hero-copy::after {background-image:url("coast-winter.svg");filter:brightness(1.1) saturate(.8)}
+  .winter-mode .hero img {filter:saturate(.85)}
+  .winter-mode .quick {background:linear-gradient(110deg,#e6f7fb,#f7fcff 46%,#d9edf6);border-color:#a5c6da;box-shadow:inset 0 3px #fff,0 9px 24px -17px #345c7e}
+  .winter-mode .planner,.winter-mode .directory,.winter-mode .two section,.winter-mode [data-category],
+  .winter-mode .bulletin,.winter-mode #guide,.winter-mode #my-results,.winter-mode .panel,
+  .winter-mode .service-links a {box-shadow:inset 0 3px #fff,0 8px 24px -18px #214c7290;border-color:#bad5e5}
+  .winter-mode .agenda {background:linear-gradient(125deg,#f8fcff,#e5f2f9 65%,#f9f4e7)}
+  .winter-mode .datebox {background-color:#103e62}
+  .winter-mode .planner:not(.compact) .datebox {background-image:url("coast-winter.svg"),linear-gradient(145deg,#082547,#0a3c5e 62%,#006e78)}
+  .winter-mode footer.wrap {position:relative;isolation:isolate;padding-top:42px;overflow:hidden;background-color:#e2f0f8;background-image:url("coast-winter.svg")}
   .winter-garland {
-    position: absolute; inset: 0 0 auto; height: 13px; z-index: 2;
-    display: flex; justify-content: space-around; align-items: flex-start;
-    pointer-events: none; overflow: hidden; border-top: 1px solid #86c9c46b;
+    position:absolute;inset:0 0 auto;height:18px;z-index:2;display:flex;
+    justify-content:space-around;align-items:flex-start;pointer-events:none;overflow:hidden;
+    border-top:2px solid #ccecf0b0;background:linear-gradient(#efffff46,transparent 35%);
   }
   .winter-garland i {
-    position: relative; width: 7px; height: 9px;
-    border-radius: 35% 35% 50% 50%; background: #ffd47b;
-    box-shadow: 0 1px 6px #ffc75d9e;
+    position:relative;width:8px;height:12px;border-radius:35% 35% 50% 50%;
+    background:#ffe19b;box-shadow:0 2px 9px #ffc75dce;
   }
-  .winter-garland i::before {
-    content: ""; position: absolute; inset: 0 1px auto; height: 2px; background: #376474;
-  }
-  .winter-garland i:nth-child(4n+2) {background:#e27d75;box-shadow:0 1px 6px #f5a09a8c}
-  .winter-garland i:nth-child(4n+3) {background:#b2eee6;box-shadow:0 1px 6px #96e8df99}
-  .winter-garland i:nth-child(4n+4) {background:#fff4d6;box-shadow:0 1px 6px #fff2d59c}
+  .winter-garland i::before {content:"";position:absolute;inset:0 1px auto;height:3px;background:#315d6c;border-radius:1px}
+  .winter-garland i:nth-child(4n+2) {background:#f5a6a1;box-shadow:0 2px 9px #ff8989bc}
+  .winter-garland i:nth-child(4n+3) {background:#b0f5df;box-shadow:0 2px 9px #83ffe0ad}
+  .winter-garland i:nth-child(4n+4) {background:#f0faff;box-shadow:0 2px 8px #d1f9ffcc}
+  .winter-garland i:nth-child(2n) {margin-top:3px}
+  .winter-forest {position:absolute;inset:auto 0 0;height:clamp(60px,9vw,135px);z-index:-1;pointer-events:none;overflow:hidden}
+  .winter-forest i {position:absolute;bottom:0;width:clamp(35px,6vw,90px);height:100%;background:linear-gradient(145deg,#f5fdff 8%,#d3eef8 38%,#348b98 39%,#0d536b 78%);clip-path:polygon(50% 0,72% 31%,64% 31%,84% 57%,74% 57%,100% 86%,56% 86%,56% 100%,44% 100%,44% 86%,0 86%,26% 57%,16% 57%,36% 31%,28% 31%)}
+  .winter-forest i:nth-child(1){left:3%;height:90%}
+  .winter-forest i:nth-child(2){left:9%;height:65%}
+  .winter-forest i:nth-child(3){right:3%;height:95%}
+  .winter-forest i:nth-child(4){right:9%;height:60%}
   .winter-snow {
-    position:absolute; inset:0; overflow:hidden; z-index:2;
-    pointer-events:none; border-radius:inherit;
+    position:fixed;inset:0;overflow:hidden;z-index:8;pointer-events:none;
+    contain:strict;
   }
   .winter-snow i {
-    position:absolute; inset:0 auto 0 var(--x); width:var(--s);
-    animation:winter-fall var(--t) linear var(--d) infinite;
-    opacity:var(--o,.68);
+    position:absolute;inset:0 auto 0 var(--x);width:var(--s);
+    animation:winter-fall var(--t) linear var(--d) infinite;opacity:var(--o,.7);
   }
   .winter-snow i::before {
     content:"";position:absolute;top:0;left:0;width:var(--s);height:var(--s);
-    background:#fff;border-radius:50%;box-shadow:0 0 5px #b9f4ffb0;
+    background:#fff;border-radius:50%;box-shadow:0 0 1px 1px #6e9bb74d,0 0 5px #b9e4ff9c;
   }
   .winter-snow i:nth-child(1) {--x:3%;--s:4px;--t:13s;--d:-3s}
   .winter-snow i:nth-child(2) {--x:10%;--s:6px;--t:15s;--d:-11s;--o:.78}
@@ -45,26 +73,37 @@
   .winter-snow i:nth-child(14) {--x:94%;--s:6px;--t:16s;--d:-14s}
   .winter-snow i:nth-child(15) {--x:92%;--s:4px;--t:12s;--d:-1s}
   .winter-snow i:nth-child(16) {--x:65%;--s:4px;--t:11s;--d:-2s}
+  .winter-snow i:nth-child(17) {--x:7%;--s:5px;--t:22s;--d:-16s}
+  .winter-snow i:nth-child(18) {--x:14%;--s:3px;--t:18s;--d:-7s}
+  .winter-snow i:nth-child(19) {--x:29%;--s:6px;--t:24s;--d:-19s}
+  .winter-snow i:nth-child(20) {--x:43%;--s:4px;--t:19s;--d:-10s}
+  .winter-snow i:nth-child(21) {--x:53%;--s:3px;--t:20s;--d:-17s}
+  .winter-snow i:nth-child(22) {--x:72%;--s:5px;--t:23s;--d:-5s}
+  .winter-snow i:nth-child(23) {--x:84%;--s:4px;--t:18s;--d:-12s}
+  .winter-snow i:nth-child(24) {--x:97%;--s:6px;--t:25s;--d:-21s}
   .winter-toggle {
-    position:absolute;right:14px;bottom:14px;z-index:3;min-height:44px;
-    background:#082b50ed;color:#f5fcff;border:1px solid #a9dfdf;
-    border-radius:24px;padding:8px 13px;font-size:14px;box-shadow:0 2px 10px #061e3a25;
+    position:fixed;right:14px;bottom:14px;z-index:9;min-height:44px;
+    background:#082b50f2;color:#f5fcff;border:1px solid #bde7f3;
+    border-radius:24px;padding:8px 13px;font-size:14px;font-weight:700;box-shadow:0 2px 10px #061e3a40;
+    display:inline-flex;align-items:center;gap:7px;cursor:pointer;
   }
   .winter-toggle:hover {background:#0b4b65}
-  .winter-toggle[aria-pressed="false"] {background:#163c56}
+  .winter-toggle[aria-pressed="false"] {background:#47677d}
   .winter-toggle span {font-size:18px;color:#c1eff1;line-height:1}
+  body:has(dialog[open]) .winter-toggle {display:none}
   @media(max-width:710px) {
-    .winter-garland i:nth-child(even), .winter-snow i:nth-child(even) {display:none}
-    .winter-garland {height:10px}
-    .winter-garland i {width:5px;height:7px}
+    .winter-garland i:nth-child(even),.winter-snow i:nth-child(even) {display:none}
+    .winter-garland {height:13px}
+    .winter-garland i {width:6px;height:9px}
+    .winter-mode header .bar {padding-top:17px}
     .winter-toggle {right:10px;bottom:10px}
   }
   @media(prefers-reduced-motion:reduce), (forced-colors:active) {
-    .winter-snow, .winter-toggle {display:none!important}
+    .winter-snow,.winter-toggle {display:none!important}
   }
-  @media(forced-colors:active) {.winter-garland {display:none}}
+  @media(forced-colors:active) {.winter-garland,.winter-forest {display:none}}
 }
-@media print {.winter-garland,.winter-snow,.winter-toggle{display:none!important}}
+@media print {.winter-garland,.winter-forest,.winter-snow,.winter-toggle{display:none!important}}
 @keyframes winter-fall {
   0% {transform:translate3d(-8px,-8%,0)}
   50% {transform:translate3d(10px,51%,0)}
