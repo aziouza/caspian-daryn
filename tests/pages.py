@@ -177,6 +177,8 @@ with sync_playwright() as p:
     for path in ("admin/", "admin/index.html", "admin/editor.js", "certificates/index.html", "certificates/admin.js"):
         assert page.request.get(urljoin(base, path)).status == 404, path
     page.goto(urljoin(base, "verify/"))
+    assert page.locator(".brand img").evaluate("e=>e.complete && e.naturalWidth>0")
+    assert page.locator(".brand img").get_attribute("src") == "../assets/caspian-daryn.webp"
     assert page.locator("#check").is_disabled(), "Unconfigured verifier must fail closed"
     assert page.locator("#result").is_hidden()
     print("PASS: staff routes excluded; unconfigured verifier fails closed")
