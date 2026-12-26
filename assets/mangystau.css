@@ -142,3 +142,28 @@
  @media(forced-colors:active){.hero,.datebox,.quick a{border:1px solid CanvasText}}
 }
 @keyframes cd-in{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* Original Mangystau coastal identity — retained in 2.0. */
+@media screen {
+ body {
+  background:url("tide.svg") center 90px / max(1100px,100%) auto repeat-y,
+   linear-gradient(160deg,#edf5f2 0,#f4f7f6 420px,#f9faf8 100%);
+ }
+ .hero {padding-bottom:clamp(63px,6.4vw,91px)}
+ .hero::after {
+  content:"";position:absolute;inset:auto 0 0;height:clamp(58px,6vw,86px);
+  background:url("coast.svg") center bottom / 100% 100% no-repeat;
+  pointer-events:none;z-index:-1;
+ }
+ footer.wrap {
+  padding-bottom:clamp(120px,15vw,210px);
+  background:url("coast.svg") center bottom / 100% clamp(100px,13vw,185px) no-repeat,
+    linear-gradient(0deg,#e2f0ed,#f5f8f6);
+ }
+ @media(max-width:710px) {
+  body {background-size:760px auto,auto}
+  .hero {padding-bottom:57px}
+  .hero::after {height:52px}
+  footer.wrap {padding-bottom:107px;background-size:100% 88px,auto}
+ }
+}

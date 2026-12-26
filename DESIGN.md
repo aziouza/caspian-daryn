@@ -3,7 +3,7 @@ Original regional education portal design, not a reproduction of another brand.
 
 ## Visual language
 - Deep Caspian navy (#092c41), accessible teal (#086d73), warm gold (#f3cb79), soft mint-neutral background (#f4f7f6).
-- Existing official logo and school photo retain their proportions. Use the existing Kazakh ornament sparingly on decorative surfaces, never over functional text.
+- Existing official logo and school photo retain their proportions. Use the existing Kazakh ornament sparingly on decorative surfaces, never over functional text. Retain the original Mangystau mountain silhouettes and Caspian waves (coast.svg, tide.svg) as non-interactive decorative layers in the hero, background and footer.
 - IBM Plex Sans, locally hosted. Strong heading hierarchy, 16px body copy, restrained shadows, 10–25px corner radii.
 - Navigation: white header, strong primary action, clearly selected language. The Kazakh, Russian and English sites use identical component patterns.
 
