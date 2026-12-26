@@ -79,6 +79,6 @@ print("PASS: locally hosted WOFF2 font files and TTF fallbacks")
 for file in ("index.html","ru.html","en.html"):
     html=(root/file).read_text(encoding="utf-8")
     assert 'href="verify/' not in html
-    assert 'https://github.com/aziouza/caspian-daryn/actions/workflows/content-admin.yml' in html
+    assert 'content-admin.yml' not in html
 assert "Лақап ат|Псевдоним|Alias" not in (root/"assets/ui.js").read_text(encoding="utf-8")
-print("PASS: anonymous practice, no public QR navigation, GitHub-authenticated content admin link")
+print("PASS: anonymous practice, no public QR navigation, no public content admin link")

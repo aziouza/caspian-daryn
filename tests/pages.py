@@ -188,7 +188,7 @@ with sync_playwright() as p:
         assert page.locator("#history article").count() == 0
         assert not errors and not writes and not failed, (errors, writes, failed)
         assert page.locator('a[href*="admin/"],a[href*="certificates/"],a[href^="verify/"]').count() == 0
-        assert page.locator('footer a[href="https://github.com/aziouza/caspian-daryn/actions/workflows/content-admin.yml"]').count() == 1
+        assert page.locator('a[href*="content-admin.yml"]').count() == 0
         print(f"PASS: {lang} {width}px — search, filters, calendar, 30 sections, books, all 14 subjects, PDF, history")
         context.close()
     page = browser.new_page()
