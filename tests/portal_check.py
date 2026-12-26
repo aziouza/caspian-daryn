@@ -68,3 +68,10 @@ for file in ("index.html", "ru.html", "en.html"):
     assert 'name="referrer" content="no-referrer"' in html, file
     assert 'http-equiv="refresh"' not in html.lower(), file
 print("PASS: original QR logo, referrer privacy, no unexpected meta redirect")
+
+for weight in ("Regular","Bold"):
+    original=root/"assets"/"fonts"/f"IBM-Plex-Sans-{weight}.ttf"
+    compressed=original.with_suffix(".woff2")
+    assert compressed.read_bytes()[:4] == b"wOF2"
+    assert compressed.stat().st_size < original.stat().st_size
+print("PASS: locally hosted WOFF2 font files and TTF fallbacks")
