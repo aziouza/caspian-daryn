@@ -34,3 +34,9 @@ Public verification requests intentionally stay below the per-source limit. No s
 - No actual student data before these acceptance checks and approved disclosure/retention policy.
 
 References: OWASP Authentication and File Upload Cheat Sheets; openpyxl security documentation; PyPA pip-audit.
+
+## 2026-12-26: staff search and identity consistency
+- New authenticated POST search uses the existing bounded stable cursor order with number/name and status filters. Terms are not placed in URLs, wildcards are escaped, SQL parameters are bound, returned columns remain restricted, and requests are rate-limited to 60/minute per actor. Substring search may scan rows at scale: test the approved PostgreSQL host with synthetic data before production; do not claim a latency improvement.
+- Reused the original Caspian Daryn logo from the portal (including the Docker build); tested mobile QR verification and staff workflow.
+- Local SQLite: 8 test groups passed, including unauthorized/CSRF rejection, literal wildcard, malformed cursor, filter, bounded pagination, and search injection-string regression. Real mobile Chromium passed issue, search and reset, QR PNG, PDF, verification, revocation and logout. PostgreSQL/Compose CI and dependency audit are still required.
+- PyPI index still reported Pillow 13.0.0 as the latest stable package on this date. Existing production dependency gate remains enforced; do not publish the service.
