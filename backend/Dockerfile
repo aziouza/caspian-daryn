@@ -4,6 +4,7 @@ WORKDIR /srv
 COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && useradd --create-home --uid 10001 appuser
 COPY backend/app /srv/app
+COPY assets/caspian-daryn.webp /srv/app/static/caspian-daryn.webp
 COPY assets/fonts/IBM-Plex-Sans-Regular.ttf assets/fonts/IBM-Plex-Sans-Bold.ttf assets/fonts/OFL.txt /srv/fonts/
 USER appuser
 EXPOSE 8000

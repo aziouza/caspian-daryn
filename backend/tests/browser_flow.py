@@ -51,6 +51,19 @@ with tempfile.TemporaryDirectory() as tmp:
             page.locator('#previousPage').click()
             issued.wait_for()
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            page.locator('#documentQuery').fill('BROWSER-TEST-001')
+            with page.expect_response(lambda r: r.url.endswith('/api/certificates/search') and r.request.method=='POST'):
+                page.locator('#documentSearch button[type=submit]').click()
+            page.locator('#records tr').filter(has_text='BROWSER-TEST-001').wait_for()
+            page.wait_for_function("document.querySelectorAll('#records tr').length===1")
+            assert page.locator('#nextPage').is_disabled()
+            assert page.locator('#documentQuery').input_value()=='BROWSER-TEST-001'
+            assert 'BROWSER-TEST-001' not in page.url
+            page.locator('#documentStatus').select_option('revoked')
+            page.locator('#documentSearch button[type=submit]').click()
+            page.get_by_text('Құжат табылмады.',exact=True).wait_for()
+            page.locator('#resetSearch').click()
+            issued.wait_for()
             path=issued.locator('a').first.get_attribute('href')
             code=path.split('/')[-2]
             assert page.request.get(origin+path).body().startswith(b'\x89PNG')
@@ -58,6 +71,7 @@ with tempfile.TemporaryDirectory() as tmp:
             verifier=browser.new_page()
             verifier.goto(origin+'/verify/#code='+code)
             verifier.locator('#results dd').first.wait_for()
+            assert verifier.locator('.brand img').evaluate('e=>e.complete && e.naturalWidth>0')
             assert 'С*** О***' in verifier.locator('#results').inner_text()
             page.on('dialog',lambda d:d.accept())
             issued.locator('button').click()
@@ -67,6 +81,6 @@ with tempfile.TemporaryDirectory() as tmp:
             page.locator('#logout').click();page.locator('#login').wait_for(state='visible')
             assert not errors,errors
             browser.close()
-            print('PASS: mobile admin UI, issue, QR and PDF, public verification, revoke, logout')
+            print('PASS: mobile admin UI, search/filter, issue, QR and PDF, original logo, public verification, revoke, logout')
     finally:
         server.should_exit=True;thread.join(5);sock.close()

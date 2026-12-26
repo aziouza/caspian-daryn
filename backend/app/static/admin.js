@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-let csrf='',role='',page=0,cursors=[null],nextCursor=null,refreshId=0;
+let csrf='',role='',page=0,cursors=[null],nextCursor=null,refreshId=0,query='',filterStatus='all';
 const report=s=>{$('status').textContent=s};
 async function api(path,opts={}){
  const headers=new Headers(opts.headers||{});
@@ -9,12 +9,13 @@ async function api(path,opts={}){
  if(!r.ok){if(r.status===401 && path!=='login'){showLogin();}throw new Error('HTTP '+r.status);}
  return r.json();
 }
-function showLogin(){refreshId++;csrf='';role='';page=0;cursors=[null];nextCursor=null;$('workspace').hidden=true;$('logout').hidden=true;$('login').hidden=false;$('records').replaceChildren();$('auditRows').replaceChildren();}
+function showLogin(){refreshId++;csrf='';role='';page=0;cursors=[null];nextCursor=null;query='';filterStatus='all';$('documentSearch').reset();$('workspace').hidden=true;$('logout').hidden=true;$('login').hidden=false;$('records').replaceChildren();$('auditRows').replaceChildren();}
 async function enter(data){csrf=data.csrf;role=data.role;$('account').textContent=data.username+' · '+role;$('login').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;$('audit').hidden=role!=='admin';await refresh();}
 function cell(row,value){const t=document.createElement('td');t.textContent=value;row.append(t);return t;}
 async function refresh(target=0){
+ if(target===0)cursors=[null];
  const marker=++refreshId,cursor=cursors[target];
- const result=await api('certificates/page?size=50'+(cursor?'&cursor='+encodeURIComponent(cursor):''));
+ const result=query||filterStatus!=='all'?await postJSON('certificates/search',{q:query,status:filterStatus,cursor:cursor||null,size:50}):await api('certificates/page?size=50'+(cursor?'&cursor='+encodeURIComponent(cursor):''));
  if(marker!==refreshId || !role)return;
  const body=$('records');body.replaceChildren();
  page=target;nextCursor=result.next_cursor;
@@ -33,6 +34,11 @@ $('logout').onclick=async()=>{try{await api('logout',{method:'POST'});showLogin(
 $('previousPage').onclick=()=>{if(page>0)refresh(page-1).catch(e=>report(e.message));};
 $('nextPage').onclick=()=>{if(nextCursor){cursors[page+1]=nextCursor;refresh(page+1).catch(e=>report(e.message));}};
 $('refresh').onclick=()=>refresh().catch(e=>report(e.message));
+$('documentSearch').addEventListener('submit',e=>{
+ e.preventDefault();query=$('documentQuery').value.trim();filterStatus=$('documentStatus').value;
+ refresh().catch(err=>report(err.message));
+});
+$('resetSearch').onclick=()=>{$('documentSearch').reset();query='';filterStatus='all';refresh().catch(e=>report(e.message));};
 $('auditRefresh').onclick=async()=>{try{const rows=await api('audit');$('auditRows').replaceChildren();for(const r of rows){const li=document.createElement('li');li.textContent=new Date(r.happened_at*1000).toLocaleString()+' · '+r.action+' · '+r.target;$('auditRows').append(li);}}catch(e){report(e.message);}};
 $('template').onclick=()=>{const b=new Blob(['\ufeffnumber,recipient,kind,issuer,purpose,achievement,issued_on,disclose_name\n'],{type:'text/csv'});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='certificate-template.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
 api('session').then(enter).catch(()=>showLogin());

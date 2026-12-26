@@ -1,10 +1,10 @@
 name: Self-hosted backend tests
 on:
   pull_request:
-    branches: [main, 'backend/self-hosted-certificate-mvp']
+    branches: [main, 'backend/self-hosted-certificate-mvp', 'backend/readiness-*']
     paths: ['backend/**', '.github/workflows/backend-quality.yml']
   push:
-    branches: ['backend/self-hosted-certificate-mvp', 'backend/readiness-*']
+    branches: ['backend/self-hosted-certificate-mvp', 'backend/readiness-*', 'backend/staff-*']
     paths: ['backend/**', '.github/workflows/backend-quality.yml']
 permissions:
   contents: read

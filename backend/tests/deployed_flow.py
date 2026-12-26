@@ -12,6 +12,36 @@ from app.security import password_hash
 if os.environ.get("CASPIAN_CI_DISPOSABLE") != "1" or os.environ.get("APP_ORIGIN") != "https://synthetic.example":
     raise SystemExit("Only the disposable CI Compose stack is supported")
 
+def owner_sql(statement):
+    subprocess.run(
+        ["docker", "compose", "exec", "-T", "db", "psql", "-v", "ON_ERROR_STOP=1",
+         "-U", "caspian_owner", "-d", "caspian"], input=statement,
+        text=True, check=True, capture_output=True,
+    )
+
+
+def check_runtime():
+    return subprocess.run(
+        ["docker", "compose", "exec", "-T", "api", "python", "-c",
+         "import os; from app.db import Database; from app.migrate import verify_runtime; "
+         "verify_runtime(Database(os.environ['DATABASE_URL']))"],
+        text=True, capture_output=True,
+    )
+
+
+assert check_runtime().returncode == 0
+for table, privilege in (("staff", "INSERT"), ("audit_log", "UPDATE"),
+                         ("certificates", "DELETE"), ("certificates", "TRUNCATE")):
+    owner_sql(f"GRANT {privilege} ON public.{table} TO caspian_app;")
+    try:
+        rejected = check_runtime()
+        assert rejected.returncode != 0
+        assert "table grants differ" in rejected.stderr
+    finally:
+        owner_sql(f"REVOKE {privilege} ON public.{table} FROM caspian_app;")
+    assert check_runtime().returncode == 0
+print("PASS: production startup grant contract rejects unauthorized added privileges")
+
 origin = os.environ["APP_ORIGIN"]
 password = "synthetic-compose-only-long-password!"
 seed = new_seed()
@@ -49,8 +79,16 @@ with httpx.Client(base_url="http://127.0.0.1:8000", timeout=10, trust_env=False)
     })
     assert issue.status_code == 201, issue.status_code
     code = issue.json()["code"]
+    from pypdf import PdfReader
+    import io
+    png = c.get(f"/api/certificates/{code}/qr", headers=headers)
+    pdf = c.get(f"/api/certificates/{code}/pdf", headers=headers)
+    assert png.is_success and png.content.startswith(b"\x89PNG")
+    assert pdf.is_success and "Synthetic Example" in PdfReader(io.BytesIO(pdf.content)).pages[0].extract_text()
     listed = c.get("/api/certificates/page", headers=headers)
     assert listed.json()["items"][0]["code"] == code
+    found = c.post("/api/certificates/search", headers=headers, json={"q":"CI-COMPOSE-1","status":"valid"})
+    assert found.is_success and [row["code"] for row in found.json()["items"]] == [code]
     lookup = c.post("/api/verify", headers={"Origin":origin}, json={"code":code})
     assert lookup.json()["recipient"] == "S*** E***"
     assert c.get("/api/audit", headers=headers).is_success

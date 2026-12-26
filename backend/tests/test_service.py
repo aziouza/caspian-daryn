@@ -70,6 +70,8 @@ class ServiceTests(unittest.TestCase):
     def test_complete_workflow(self):
         with TestClient(self.app) as c, TestClient(self.app) as anonymous:
             self.assertEqual(c.get('/health').json(),{'status':'ok'})
+            self.assertEqual(c.get('/static/caspian-daryn.webp').headers['content-type'],'image/webp')
+            self.assertIn('/static/caspian-daryn.webp',c.get('/verify/').text)
             self.assertEqual(anonymous.get('/api/certificates').status_code,401)
             self.assertEqual(anonymous.get('/api/audit').status_code,401)
             self.assertEqual(c.post('/api/login',json={'username':'test-admin','password':PASSWORD}).status_code,403)
@@ -87,6 +89,23 @@ class ServiceTests(unittest.TestCase):
             self.assertTrue(c.get(path+'/qr').content.startswith(b'\x89PNG'))
             response=c.get(path+'/pdf');self.assertEqual(response.status_code,200,response.text[:100] if response.status_code!=200 else '')
             self.assertTrue(response.content.startswith(b'%PDF'))
+            # Seed only synthetic rate-limit buckets at the current minute to avoid
+            # expensive repeated PDF rendering; verify the actual HTTP rejection.
+            from unittest.mock import patch
+            from app.security import token_hash
+            with self.db.connection() as conn:
+                staff_id=self.db.query(conn,"SELECT id FROM staff WHERE username=?",('test-admin',)).fetchone()['id']
+            now=int(time.time())
+            with patch('app.main.time.time',return_value=now):
+                for scope,maximum,suffix in [('qr-download',60,'/qr'),('pdf-download',30,'/pdf')]:
+                    bucket=token_hash(f'{scope}:all:{staff_id}:{now//60}')
+                    with self.db.connection() as conn:
+                        self.db.query(conn,'INSERT INTO rate_limits(bucket,hits,expires) VALUES(?,?,?) ON CONFLICT(bucket) DO UPDATE SET hits=excluded.hits,expires=excluded.expires',(bucket,maximum,(now//60+1)*60))
+                    limited=c.get(path+suffix)
+                    self.assertEqual(limited.status_code,429)
+                    self.assertIn('Retry-After',limited.headers)
+                    with self.db.connection() as conn:
+                        self.db.query(conn,'DELETE FROM rate_limits WHERE bucket=?',(bucket,))
             # Synthetic Excel import (atomic when duplicate).
             wb=Workbook(); ws=wb.active; ws.append(['number','recipient','kind','issuer','purpose','issued_on'])
             ws.append(['TEST-0002','Demo Student','certificate','Demo','Demo event','2026-12-21'])
@@ -135,6 +154,40 @@ class ServiceTests(unittest.TestCase):
                 self.assertIsNone(cursor)
             finally:
                 with self.db.connection() as conn:self.db.query(conn,'DELETE FROM certificates WHERE created_at=?',(2140000000,))
+
+    def test_document_search(self):
+        endpoint='/api/certificates/search'
+        with TestClient(self.app) as c, TestClient(self.app) as anonymous:
+            self.assertEqual(anonymous.post(endpoint,json={'q':'SEARCH'}).status_code,401)
+            h=self.login(c,'test-operator')
+            self.assertEqual(c.post(endpoint,json={'q':'SEARCH'},headers={'Origin':ORIGIN}).status_code,403)
+            self.assertEqual(c.post(endpoint,json={'q':'SEARCH','status':'bad'},headers=h).status_code,422)
+            self.assertEqual(c.post(endpoint,json={'q':'a'*161},headers=h).status_code,422)
+            self.assertEqual(c.post(endpoint,json={'q':'SEARCH','cursor':'bad'},headers=h).status_code,422)
+            numbers=['SEARCH-%_01','SEARCH-002','SEARCH-003']
+            with self.db.connection() as conn:
+                actor=self.db.query(conn,'SELECT id FROM staff WHERE username=?',('test-operator',)).fetchone()['id']
+                for i,number in enumerate(numbers):
+                    self.db.query(conn,'INSERT INTO certificates(code,number,recipient,kind,issuer,purpose,achievement,issued_on,revoked,created_by,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+                        (str(uuid.UUID(int=i+900)),number,'Сынақ '+str(i),'certificate','Test','Synthetic','', '2026-12-21',int(i==2),actor,2140000001))
+            try:
+                def search(**data):
+                    r=c.post(endpoint,json=data,headers=h);self.assertEqual(r.status_code,200,r.text);return r.json()
+                first=search(q='SEARCH',size=1)
+                self.assertEqual(first['items'][0]['number'],numbers[0])
+                second=search(q='SEARCH',size=1,cursor=first['next_cursor'])
+                self.assertEqual(second['items'][0]['number'],numbers[1])
+                third=search(q='SEARCH',size=1,cursor=second['next_cursor'])
+                self.assertEqual(third['items'][0]['number'],numbers[2])
+                self.assertIsNone(third['next_cursor'])
+                self.assertEqual([x['number'] for x in search(q='%_')['items']],[numbers[0]])
+                self.assertEqual([x['number'] for x in search(q='Сынақ 1')['items']],[numbers[1]])
+                self.assertEqual([x['number'] for x in search(q='SEARCH',status='revoked')['items']],[numbers[2]])
+                self.assertEqual(len(search(q='SEARCH',status='valid')['items']),2)
+                self.assertEqual(search(q="' OR 1=1 --")['items'],[])
+                self.assertEqual(set(first['items'][0]),{'code','number','recipient','revoked'})
+            finally:
+                with self.db.connection() as conn:self.db.query(conn,'DELETE FROM certificates WHERE created_at=?',(2140000001,))
 
     def test_mfa_login_and_replay(self):
         key=Fernet.generate_key().decode()

@@ -18,3 +18,10 @@ Record the date, verifier, evidence and sign-off for every check. Institution ap
 
 ## Current dependency gate
 Keep the dependency audit enforced. On 2026-12-22 the scanner flagged the pinned Pillow version. The [maintainer advisory](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9) lists 13.1.0 as patched; a stable package newer than the currently listed 13.0.0 was not confirmed in the package registry. Do not waive the audit. Once an official patched package is available, pin it and rerun image/PDF and dependency checks before acceptance.
+
+## 2026-12-26 local follow-up
+SQLite and UTF-8 PostgreSQL synthetic integration, bounded HTTP load, runtime privilege drift and mobile browser smoke tests passed. Keep the separate Docker Compose/backup CI gate and independent review. The latest strict dependency scan still reported one Pillow CVE (CVE-2026-137940) in 13.0.0 and no fix version in the scan result. The production gate remains blocked; do not waive it. Ensure UTF-8 database encoding and rerun migrations/restore tests before any institutional use.
+
+## 2026-12-26 Pillow-free document pipeline
+The stable registry still offered Pillow 13.0.0, so the vulnerable package **and its ReportLab dependency** were removed from runtime rather than bypassing the audit. Segno produces local QR PNG; pypdf and FontTools produce a vector PDF with embedded trusted IBM Plex fonts and encoded Unicode text. No uploaded images are parsed. Unknown glyphs or text exceeding the prototype layout fail with HTTP 422; institutional layout approval remains mandatory.
+A strict runtime dependency scan reported no known vulnerabilities after replacement. Actual QR PNG and rendered PDF decoded the identical verification URL using an independent decoder. SQLite and PostgreSQL clean-environment integration tests passed. This is not a guarantee of zero vulnerability; maintain audits and independent review. See PRODUCTION-RUNBOOK.md for staging and acceptance. No external server or live records have been provisioned.

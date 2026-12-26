@@ -51,6 +51,12 @@ def main():
                     r=c.get('/api/certificates')
                     assert r.status_code==200 and len(r.json())==200
                     return r.status_code
+                def search(i):
+                    number=f'LOAD-{400+i}'
+                    r=c.post('/api/certificates/search',json={'q':number,'status':'valid','size':100},headers={'X-CSRF-Token':login.json()['csrf']})
+                    assert r.status_code==200 and any(x['number']==number for x in r.json()['items'])
+                    assert all(set(x)=={'code','number','recipient','revoked'} for x in r.json()['items'])
+                    return r.status_code
                 def verify(i):
                     r=c.post('/api/verify',json={'code':codes[i]})
                     assert r.status_code==200 and r.json()['status']=='valid' and r.json()['recipient']=='S*** P***'
@@ -60,6 +66,7 @@ def main():
                     assert r.status_code in (201,409)
                     return r.status_code
                 assert benchmark('staff-list',200,20,listing)=={'200':200}
+                assert benchmark('staff-search',40,8,search)=={'200':40}
                 assert benchmark('public-verify',50,10,verify)=={'200':50}
                 assert benchmark('duplicate-write',10,10,issue)=={'201':1,'409':9}
             print('PASS: bounded real HTTP load; 500 synthetic records; no unexpected status or duplicate write')

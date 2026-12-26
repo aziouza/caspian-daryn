@@ -43,6 +43,8 @@ def migrate(db):
 
 def verify_runtime(db):
     with db.connection() as conn:
+        if conn.execute("SHOW server_encoding").fetchone()["server_encoding"] != "UTF8":
+            raise RuntimeError("Production database must use UTF8 for multilingual records")
         flags = conn.execute("""SELECT current_user = 'caspian_app' AS runtime,
              has_schema_privilege(current_user,'public','CREATE') AS may_create,
              has_table_privilege(current_user,'public.staff','UPDATE') AS may_modify_staff,
@@ -52,6 +54,25 @@ def verify_runtime(db):
         """).fetchone()
         if not flags["runtime"] or any(flags[k] for k in ("may_create","may_modify_staff","may_delete_audit","owns_objects")):
             raise RuntimeError("Production database credentials exceed runtime permissions")
+        # Check the complete table privilege contract, including inherited/Public grants.
+        # A migration or grant drift must fail closed instead of broadening the runtime.
+        role = conn.execute("""SELECT rolsuper OR rolcreaterole OR rolcreatedb OR rolreplication OR rolbypassrls AS elevated,
+            EXISTS (SELECT 1 FROM pg_auth_members WHERE member=r.oid) AS member_of,
+            has_database_privilege(current_user,current_database(),'CREATE') AS may_create_schema
+            FROM pg_roles r WHERE rolname=current_user""").fetchone()
+        if any(role.values()):
+            raise RuntimeError("Production database credentials exceed runtime permissions")
+        expected = {**CAPABILITIES, "schema_version": "SELECT"}
+        all_privileges = ["SELECT","INSERT","UPDATE","DELETE","TRUNCATE","REFERENCES","TRIGGER"]
+        if conn.info.server_version >= 170000:
+            all_privileges.append("MAINTAIN")
+        for table, allowed in expected.items():
+            required=set(allowed.split(", "))
+            for privilege in all_privileges:
+                granted=conn.execute("SELECT has_table_privilege(current_user,%s,%s) AS allowed",
+                    ("public."+table,privilege)).fetchone()["allowed"]
+                if bool(granted) != (privilege in required):
+                    raise RuntimeError("Production database table grants differ from approved runtime permissions")
         actual = conn.execute("SELECT MAX(version) AS current FROM public.schema_version").fetchone()["current"]
         if actual != VERSION:
             raise RuntimeError("Apply the deployment database migrations first")

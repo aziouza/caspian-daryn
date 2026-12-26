@@ -3,6 +3,7 @@ from pathlib import Path
 from datetime import date
 from contextlib import asynccontextmanager
 from urllib.parse import urlparse
+from typing import Literal
 from fastapi import FastAPI, HTTPException, Request, Response, Depends, File, UploadFile, Query
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.exceptions import RequestValidationError
@@ -43,6 +44,18 @@ class Certificate(BaseModel):
         return v
 class Lookup(BaseModel):
     code: uuid.UUID
+
+class DocumentSearch(BaseModel):
+    model_config=ConfigDict(extra='forbid',str_strip_whitespace=True)
+    q: str=Field(default='',max_length=160)
+    status: Literal['all','valid','revoked']='all'
+    cursor: str | None=Field(default=None,max_length=60)
+    size: int=Field(default=50,ge=1,le=100)
+    @field_validator('q')
+    @classmethod
+    def no_control(cls,v):
+        if any(ord(c)<32 or ord(c)==127 for c in v):raise ValueError('Control characters are forbidden')
+        return v
 
 def create_app(database_url=None, origin=None, production=None, font_dir=None, mfa_key=None):
     production=os.getenv('APP_ENV','development')=='production' if production is None else production
@@ -139,6 +152,11 @@ def create_app(database_url=None, origin=None, production=None, font_dir=None, m
     def verifier():return FileResponse(STATIC/'verify.html')
     @app.get('/static/{name}')
     def static(name:str):
+        if name=='caspian-daryn.webp':
+            logo=STATIC/name
+            if not logo.is_file():logo=Path(__file__).resolve().parents[2]/'assets'/name
+            if not logo.is_file():raise HTTPException(404)
+            return FileResponse(logo,media_type='image/webp')
         if name not in ('admin.js','verify.js','style.css'):raise HTTPException(404)
         return FileResponse(STATIC/name)
     @app.post('/api/login')
@@ -182,11 +200,17 @@ def create_app(database_url=None, origin=None, production=None, font_dir=None, m
         with db.connection() as c:
             rows=query(c,'SELECT code,number,recipient,revoked FROM certificates ORDER BY created_at DESC,code LIMIT 200').fetchall()
         return [dict(r) for r in rows]
-    @app.get('/api/certificates/page')
-    def page_docs(cursor: str | None=Query(default=None,max_length=60),
-                  size: int=Query(default=50,ge=1,le=100),actor=Depends(session)):
+    def document_page(cursor,size,q='',status='all'):
         sql='SELECT code,number,recipient,revoked,created_at FROM certificates'
-        params=()
+        filters=[];params=[]
+        if q:
+            # Escape SQL LIKE metacharacters; use bound values, not SQL interpolation.
+            pattern='%'+q.replace('!','!!').replace('%','!%').replace('_','!_')+'%'
+            filters.append("(LOWER(number) LIKE LOWER(?) ESCAPE '!' OR LOWER(recipient) LIKE LOWER(?) ESCAPE '!')")
+            params.extend((pattern,pattern))
+        if status!='all':
+            filters.append('revoked=?')
+            params.append(int(status=='revoked'))
         if cursor is not None:
             try:
                 timestamp,code=cursor.split('.',1)
@@ -196,13 +220,23 @@ def create_app(database_url=None, origin=None, production=None, font_dir=None, m
                 code=str(uuid.UUID(code))
             except (ValueError, AttributeError):
                 raise HTTPException(422,'Invalid page cursor')
-            sql+=' WHERE (created_at < ? OR (created_at = ? AND code > ?))'
-            params=(ts,ts,code)
+            filters.append('(created_at < ? OR (created_at = ? AND code > ?))')
+            params.extend((ts,ts,code))
+        if filters:sql+=' WHERE '+' AND '.join(filters)
         with db.connection() as c:
             rows=query(c,sql+' ORDER BY created_at DESC,code LIMIT ?',(*params,size+1)).fetchall()
         more=len(rows)>size
         results=[{k:r[k] for k in ('code','number','recipient','revoked')} for r in rows[:size]]
         return {'items':results,'next_cursor':f"{rows[size-1]['created_at']}.{rows[size-1]['code']}" if more else None}
+    @app.get('/api/certificates/page')
+    def page_docs(cursor: str | None=Query(default=None,max_length=60),
+                  size: int=Query(default=50,ge=1,le=100),actor=Depends(session)):
+        return document_page(cursor,size)
+    @app.post('/api/certificates/search')
+    def search_docs(data:DocumentSearch,request:Request,actor=Depends(write_session)):
+        # Request body keeps names and document numbers out of URL/access logs.
+        limit(request,'staff-search',60,60,actor['id'],per_ip=False)
+        return document_page(data.cursor,data.size,data.q,data.status)
     @app.post('/api/certificates',status_code=201)
     def issue(data:Certificate,actor=Depends(write_session)):
         return issue_many([data],actor)[0]
@@ -250,12 +284,14 @@ def create_app(database_url=None, origin=None, production=None, font_dir=None, m
             if updated.rowcount:audit(c,actor['id'],'revoke',str(code))
         return {'status':'revoked'}
     @app.get('/api/certificates/{code}/qr')
-    def qr(code:uuid.UUID,actor=Depends(session)):
+    def qr(code:uuid.UUID,request:Request,actor=Depends(session)):
+        limit(request,'qr-download',60,60,actor['id'],per_ip=False)
         with db.connection() as c:row=find(c,code)
         if row['revoked']:raise HTTPException(409,'Document revoked')
         return Response(qr_image(link(code)),media_type='image/png',headers={'Content-Disposition':f'attachment; filename="{code}.png"'})
     @app.get('/api/certificates/{code}/pdf')
-    def pdf(code:uuid.UUID,actor=Depends(session)):
+    def pdf(code:uuid.UUID,request:Request,actor=Depends(session)):
+        limit(request,'pdf-download',30,60,actor['id'],per_ip=False)
         with db.connection() as c:row=find(c,code)
         if row['revoked']:raise HTTPException(409,'Document revoked')
         try:content=pdf_document(row,link(code),font_dir)
