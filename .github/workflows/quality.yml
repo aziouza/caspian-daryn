@@ -23,6 +23,7 @@ jobs:
       - name: Static content and certificate tests
         run: |
           python tests/portal_check.py
+          python -m unittest discover -s tests -p test_content_admin.py
           node --check assets/ui.js
           node tests/certificates-unit.cjs
           node tests/verification-state.cjs

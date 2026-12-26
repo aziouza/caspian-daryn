@@ -150,8 +150,7 @@ with sync_playwright() as p:
                 raise AssertionError(prompt)
         page.click("dialog form button")
         assert "3 / 3" in page.locator(".cert").inner_text()
-        page.fill("dialog input", "AUDIT TEST")
-        assert "AUDIT TEST" in page.locator(".cert").inner_text()
+        assert page.locator("dialog input").count() == 0, "Practice certificate must remain anonymous"
         assert page.pdf().startswith(b"%PDF")
         page.keyboard.press("Escape")
         for subject in subjects:
@@ -170,7 +169,8 @@ with sync_playwright() as p:
         page.click("#clear")
         assert page.locator("#history article").count() == 0
         assert not errors and not writes and not failed, (errors, writes, failed)
-        assert page.locator('a[href*="admin/"],a[href*="certificates/"]').count() == 0
+        assert page.locator('a[href*="admin/"],a[href*="certificates/"],a[href^="verify/"]').count() == 0
+        assert page.locator('footer a[href="https://github.com/aziouza/caspian-daryn/actions/workflows/content-admin.yml"]').count() == 1
         print(f"PASS: {lang} {width}px — search, filters, calendar, 30 sections, books, all 14 subjects, PDF, history")
         context.close()
     page = browser.new_page()

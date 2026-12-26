@@ -273,12 +273,11 @@ modal.addEventListener('click',event=>{
 })
 const scoreText=r=>r.score+' / '+tests[r.i].length
 function certificate(r){
- const cert=el('section','','cert'),name=el('h2'),label=el('label',tr('Лақап ат|Псевдоним|Alias')),input=el('input')
- label.append(input);input.maxLength=40;input.oninput=()=>name.textContent=input.value
- cert.append(el('small','CASPIAN DARYN'),el('h1',tr('Сынаққа қатысу сертификаты|Сертификат участия в пробном тесте|Practice participation certificate')),el('p',tr('РЕСМИ ҚҰЖАТ ЕМЕС|НЕОФИЦИАЛЬНЫЙ ДОКУМЕНТ|UNOFFICIAL · NOT AN OFFICIAL DOCUMENT')),name,el('p',tr('Сынақ тесті|Пробный тест|Practice test')+' · '+subject(r.i)),el('h2',scoreText(r)),el('p',r.day))
+ const cert=el('section','','cert')
+ cert.append(el('small','CASPIAN DARYN'),el('h1',tr('Сынаққа қатысу сертификаты|Сертификат участия в пробном тесте|Practice participation certificate')),el('p',tr('РЕСМИ ҚҰЖАТ ЕМЕС|НЕОФИЦИАЛЬНЫЙ ДОКУМЕНТ|UNOFFICIAL · NOT AN OFFICIAL DOCUMENT')),el('p',tr('Сынақ тесті|Пробный тест|Practice test')+' · '+subject(r.i)),el('h2',scoreText(r)),el('p',r.day))
  const print=el('button',tr('Басып шығару|Печать|Print')+' / PDF')
  print.onclick=()=>window.print()
- openPanel(label,cert,print)
+ openPanel(cert,print)
 }
 function showHistory(history=one('#history')){
  history.replaceChildren();one('#clear').hidden=!results.length

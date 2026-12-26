@@ -6,7 +6,7 @@ GitHub Pages publishes the root of main using the built-in pages-build-deploymen
 
 The three languages use index.html, ru.html and en.html. Shared articles live in data/content.json. Use Kazakh|Russian|English to supply translations. Keep this public repository free of credentials, student records and private documents. All published content and uploaded PDFs are public, including their Git history.
 
-Manage content through the authenticated GitHub editor for data/content.json. Staff interfaces must stay off the public Pages site.
+Manage public content with the [Content Admin form](https://github.com/aziouza/caspian-daryn/actions/workflows/content-admin.yml). Sign in as repository owner aziouza, select Run workflow from main, choose the section, and enter Kazakh|Russian|English text. Leave publish unchecked to validate without changing anything, or check it to commit only data/content.json and trigger the Portal quality gate; the live site is updated only after that gate succeeds. For editing, use the existing record ID from data/content.json. Student results, winners, protocols and contact fields are excluded from the editor. Never publish private or personal data. A public link points to the GitHub-authenticated form; no authentication or write credentials live on Pages.
 
 Practice quizzes in assets/ui.js run locally. Answers are public, certificates are unofficial and up to 20 results are kept in browser storage. Do not use this for ranked or official exams. No central student database is connected.
 
@@ -26,7 +26,7 @@ In a Codex session opened in this repository, use `$impeccable init` to establis
 - To switch from the existing branch-based Pages publishing to tested-artifact deployment, set Settings > Pages > Source to GitHub Actions, then set repository Actions variable `PAGES_ACTIONS_ENABLED=true` and manually run Portal quality gate. The deploy job is opt-in until then. Once enabled it publishes only the files allowed by tests/build_public.py, and only after all tests pass. Keep the existing publication source until ready to switch.
 - The official certificate verifier is deliberately disabled until a separate institution-approved Supabase project is configured. Follow [Supabase setup](supabase/SETUP.md). Do not enter private keys or student data in this repository.
 - The official private staff application is not yet delivered: deploy it separately with Auth, RLS, role verification, MFA and an institution-approved storage policy. Do not publish staff routes on GitHub Pages.
-- Practice participation certificates are unofficial; names and scores entered there do not establish official achievement.
+- Practice participation certificates are unofficial and anonymous. The portal exposes no name/alias input. The disabled official QR route remains preserved for continuity; public navigation does not promote it.
 
 Local checks: `python tests/portal_check.py`, `node tests/certificates-unit.cjs`, `node tests/verification-state.cjs`; install Playwright and run `python -m playwright install chromium` before the browser suite. Set CHROMIUM_EXECUTABLE only when a working system browser is available.
 

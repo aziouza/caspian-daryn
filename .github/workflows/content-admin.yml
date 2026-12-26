@@ -1,0 +1,93 @@
+name: Caspian Daryn - Content Admin
+run-name: Content administration
+on:
+  workflow_dispatch:
+    inputs:
+      section:
+        description: "İçerik kategorisi"
+        required: true
+        type: choice
+        options: [news, events, contests, documents, resources, science, arts, projects, teachers, methods, training, robotics, workshops, rules, about, pupils, tasks, schools, ability, parents, apply, remote, games, story, support, faq]
+      title:
+        description: "Başlık: Қазақша | Русский | English"
+        required: true
+        type: string
+      description:
+        description: "Açıklama: Қазақша | Русский | English (kişisel veri yok)"
+        required: false
+        type: string
+      date:
+        description: "Tarih YYYY-AA-GG (etkinlik için zorunlu)"
+        required: false
+        type: string
+      end_date:
+        description: "Etkinlik bitiş tarihi YYYY-AA-GG"
+        required: false
+        type: string
+      venue:
+        description: "Etkinlik yeri: Қазақша | Русский | English"
+        required: false
+        type: string
+      link:
+        description: "Herkese açık HTTPS bağlantısı (isteğe bağlı)"
+        required: false
+        type: string
+      existing_id:
+        description: "Var olan içeriği güncelle: mevcut ID (yeni içerik için boş)"
+        required: false
+        type: string
+      publish:
+        description: "Gerçek yayını onayla (kapalıysa yalnızca doğrulama)"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+concurrency:
+  group: caspian-content-admin-main
+  cancel-in-progress: false
+jobs:
+  content:
+    # No public login form, user database or personal access token.
+    # Only the current repository owner can run the publishing workflow, from main.
+    if: github.ref == 'refs/heads/main' && github.actor == 'aziouza' && github.triggering_actor == 'aziouza'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate content and publication scope
+        run: |
+          python scripts/publish_content.py --event "$GITHUB_EVENT_PATH"
+          python tests/portal_check.py
+          python -m unittest discover -s tests -p test_content_admin.py
+          git diff --check
+      - name: Commit approved content and run quality gate
+        if: inputs.publish == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ENABLED: ${{ vars.PAGES_ACTIONS_ENABLED }}
+        run: |
+          set -eu
+          [ "$PAGES_ENABLED" = true ] || { echo "Tested Pages publishing is not enabled"; exit 1; }
+          if git diff --quiet -- data/content.json; then
+            echo "No content change needed"
+            exit 0
+          fi
+          [ "$(git diff --name-only)" = "data/content.json" ] || { echo "Unexpected file changes"; exit 1; }
+          git config user.name "Caspian Daryn Content Admin"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/content.json
+          git commit -m "Publish approved public education content"
+          # No force push. A concurrent edit will reject this push safely.
+          git push origin HEAD:main
+          # GITHUB_TOKEN pushes don't trigger Pages builds; dispatch the tested workflow explicitly.
+          gh workflow run quality.yml --ref main
