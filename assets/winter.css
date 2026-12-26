@@ -1,0 +1,72 @@
+/* Temporary winter decorations: no layout changes, no remote assets. */
+@media screen {
+  .winter-garland {
+    position: absolute; inset: 0 0 auto; height: 13px; z-index: 2;
+    display: flex; justify-content: space-around; align-items: flex-start;
+    pointer-events: none; overflow: hidden; border-top: 1px solid #86c9c46b;
+  }
+  .winter-garland i {
+    position: relative; width: 7px; height: 9px;
+    border-radius: 35% 35% 50% 50%; background: #ffd47b;
+    box-shadow: 0 1px 6px #ffc75d9e;
+  }
+  .winter-garland i::before {
+    content: ""; position: absolute; inset: 0 1px auto; height: 2px; background: #376474;
+  }
+  .winter-garland i:nth-child(4n+2) {background:#e27d75;box-shadow:0 1px 6px #f5a09a8c}
+  .winter-garland i:nth-child(4n+3) {background:#b2eee6;box-shadow:0 1px 6px #96e8df99}
+  .winter-garland i:nth-child(4n+4) {background:#fff4d6;box-shadow:0 1px 6px #fff2d59c}
+  .winter-snow {
+    position:absolute; inset:0; overflow:hidden; z-index:2;
+    pointer-events:none; border-radius:inherit;
+  }
+  .winter-snow i {
+    position:absolute; inset:0 auto 0 var(--x); width:var(--s);
+    animation:winter-fall var(--t) linear var(--d) infinite;
+    opacity:var(--o,.68);
+  }
+  .winter-snow i::before {
+    content:"";position:absolute;top:0;left:0;width:var(--s);height:var(--s);
+    background:#fff;border-radius:50%;box-shadow:0 0 5px #b9f4ffb0;
+  }
+  .winter-snow i:nth-child(1) {--x:3%;--s:4px;--t:13s;--d:-3s}
+  .winter-snow i:nth-child(2) {--x:10%;--s:6px;--t:15s;--d:-11s;--o:.78}
+  .winter-snow i:nth-child(3) {--x:18%;--s:3px;--t:10s;--d:-6s}
+  .winter-snow i:nth-child(4) {--x:26%;--s:4px;--t:14s;--d:-11s}
+  .winter-snow i:nth-child(5) {--x:33%;--s:3px;--t:12s;--d:-3s}
+  .winter-snow i:nth-child(6) {--x:40%;--s:5px;--t:16s;--d:-7s}
+  .winter-snow i:nth-child(7) {--x:49%;--s:4px;--t:11s;--d:-6s}
+  .winter-snow i:nth-child(8) {--x:56%;--s:5px;--t:15s;--d:-12s}
+  .winter-snow i:nth-child(9) {--x:62%;--s:3px;--t:12s;--d:-8s}
+  .winter-snow i:nth-child(10) {--x:68%;--s:7px;--t:17s;--d:-4s;--o:.82}
+  .winter-snow i:nth-child(11) {--x:75%;--s:4px;--t:12s;--d:-10s}
+  .winter-snow i:nth-child(12) {--x:81%;--s:5px;--t:15s;--d:-6s}
+  .winter-snow i:nth-child(13) {--x:88%;--s:3px;--t:10s;--d:-3s}
+  .winter-snow i:nth-child(14) {--x:94%;--s:6px;--t:16s;--d:-14s}
+  .winter-snow i:nth-child(15) {--x:92%;--s:4px;--t:12s;--d:-1s}
+  .winter-snow i:nth-child(16) {--x:65%;--s:4px;--t:11s;--d:-2s}
+  .winter-toggle {
+    position:absolute;right:14px;bottom:14px;z-index:3;min-height:44px;
+    background:#082b50ed;color:#f5fcff;border:1px solid #a9dfdf;
+    border-radius:24px;padding:8px 13px;font-size:14px;box-shadow:0 2px 10px #061e3a25;
+  }
+  .winter-toggle:hover {background:#0b4b65}
+  .winter-toggle[aria-pressed="false"] {background:#163c56}
+  .winter-toggle span {font-size:18px;color:#c1eff1;line-height:1}
+  @media(max-width:710px) {
+    .winter-garland i:nth-child(even), .winter-snow i:nth-child(even) {display:none}
+    .winter-garland {height:10px}
+    .winter-garland i {width:5px;height:7px}
+    .winter-toggle {right:10px;bottom:10px}
+  }
+  @media(prefers-reduced-motion:reduce), (forced-colors:active) {
+    .winter-snow, .winter-toggle {display:none!important}
+  }
+  @media(forced-colors:active) {.winter-garland {display:none}}
+}
+@media print {.winter-garland,.winter-snow,.winter-toggle{display:none!important}}
+@keyframes winter-fall {
+  0% {transform:translate3d(-8px,-8%,0)}
+  50% {transform:translate3d(10px,51%,0)}
+  100% {transform:translate3d(-5px,105%,0)}
+}
