@@ -8,7 +8,7 @@ The three languages use index.html, ru.html and en.html. Shared articles live in
 
 Manage public content with the [Content Admin form](https://github.com/aziouza/caspian-daryn/actions/workflows/content-admin.yml). Sign in as repository owner aziouza, select Run workflow from main, choose the section, and enter Kazakh|Russian|English text. Leave publish unchecked to validate without changing anything, or check it to commit only data/content.json and trigger the Portal quality gate; the live site is updated only after that gate succeeds. For editing, use the existing record ID from data/content.json. Student results, winners, protocols and contact fields are excluded from the editor. Never publish private or personal data. The public portal contains no link to content administration. Access the GitHub-authenticated form directly as repository owner; no authentication or write credentials live on Pages.
 
-Practice quizzes in assets/ui.js run locally. Answers are public, certificates are unofficial and up to 20 results are kept in browser storage. Do not use this for ranked or official exams. No central student database is connected.
+Practice quizzes in assets/ui.js run locally. Answers are public, certificates are unofficial and up to 20 results are kept in browser storage. Each attempt draws four maths questions or three questions in other subjects from the existing question bank; previous results retain their original score denominator. Do not use this for ranked or official exams. No central student database is connected.
 
 Preview with python -m http.server 8080 in the repository. Test with python tests/pages.py http://127.0.0.1:8080/ from the repository root after installing Playwright and Chromium.
 

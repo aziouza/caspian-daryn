@@ -96,7 +96,7 @@
     .winter-garland {height:13px}
     .winter-garland i {width:6px;height:9px}
     .winter-mode header .bar {padding-top:17px}
-    .winter-toggle {right:10px;bottom:10px}
+    .winter-toggle {position:static; margin-top:8px; justify-self:center}
   }
   @media(prefers-reduced-motion:reduce), (forced-colors:active) {
     .winter-snow,.winter-toggle {display:none!important}

@@ -82,3 +82,18 @@ for file in ("index.html","ru.html","en.html"):
     assert 'content-admin.yml' not in html
 assert "Лақап ат|Псевдоним|Alias" not in (root/"assets/ui.js").read_text(encoding="utf-8")
 print("PASS: anonymous practice, no public QR navigation, no public content admin link")
+
+# Localized discoverability and mobile navigation.
+for file in ("index.html", "ru.html", "en.html"):
+    html = (root/file).read_text(encoding="utf-8")
+    for tag in ('name="description"', 'property="og:title"', 'property="og:description"',
+                'property="og:image"', 'property="og:url"', 'name="twitter:card"',
+                'rel="canonical"', 'hreflang="kk"', 'hreflang="ru"', 'hreflang="en"',
+                'hreflang="x-default"', 'rel="manifest"', 'aria-controls="directory"'):
+        assert tag in html, (file,tag)
+    assert 'src=""' not in html
+manifest = json.loads((root/"manifest.json").read_text(encoding="utf-8"))
+assert all((root/i["src"]).is_file() for i in manifest["icons"])
+assert (root/"assets/favicon.ico").is_file()
+assert "Зерде|Зерде|Zerde" in (root/"data/content.json").read_text(encoding="utf-8")
+print("PASS: localized metadata, manifest icons, collapsible directory, Zerde translation")

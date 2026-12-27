@@ -51,6 +51,7 @@
   });
   motion.addEventListener("change", render);
   contrast.addEventListener("change", render);
-  document.body.append(snow, toggle);
+  document.body.append(snow);
+  (footer?.querySelector(".footer-content") || document.body).append(toggle);
   render();
 })();

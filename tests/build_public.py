@@ -8,7 +8,8 @@ if out.exists():
     raise SystemExit("Output directory must not already exist")
 out.mkdir(parents=True)
 files = [
-    ".nojekyll", "index.html", "ru.html", "en.html",
+    ".nojekyll", "index.html", "ru.html", "en.html", "manifest.json",
+    "assets/share-preview.jpg", "assets/favicon.ico", "assets/icon-192.png", "assets/icon-512.png",
     "assets/main.css", "assets/mangystau.css", "assets/ui.js",
     "assets/winter.css", "assets/winter.js",
     "assets/caspian-daryn.webp", "assets/hero-students.webp", "assets/coast.svg", "assets/coast-winter.svg",
