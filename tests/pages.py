@@ -71,6 +71,13 @@ with sync_playwright() as p:
         page.wait_for_selector("dialog input[type=search]")
         page.click("#close")
         assert page.locator("#info-page").is_visible()
+        if width <= 980:
+            assert page.locator("#directory").is_hidden()
+            page.click("#directory-toggle")
+            assert page.locator("#directory").is_visible()
+            page.click("#directory-toggle")
+            assert page.locator("#directory").is_hidden()
+            page.click("#directory-toggle")
         # Backdrop dismissal uses actual coordinates, not a synthetic element click.
         link = page.locator(".directory a").first
         link.click()
@@ -114,6 +121,8 @@ with sync_playwright() as p:
             assert page.locator("dialog").is_visible()
             assert page.locator("#dialog-title").inner_text() == name
             page.wait_for_selector(".entries > *")
+            if link.get_attribute("href") == "#results":
+                assert page.locator("dialog input[type=search]").count() == 0
             page.wait_for_timeout(220)
             rect = page.locator("dialog").bounding_box()
             assert rect and rect["x"] > 2
@@ -167,7 +176,7 @@ with sync_playwright() as p:
             else:
                 raise AssertionError(prompt)
         page.click("dialog form button")
-        assert "3 / 3" in page.locator(".cert").inner_text()
+        assert "4 / 4" in page.locator(".cert").inner_text()
         assert page.locator("dialog input").count() == 0, "Practice certificate must remain anonymous"
         assert page.pdf().startswith(b"%PDF")
         page.keyboard.press("Escape")
@@ -175,16 +184,23 @@ with sync_playwright() as p:
             if subject == 0:
                 continue
             page.click(f'[data-test="{subject}"]')
-            assert page.locator("dialog fieldset").count() == 2
+            assert page.locator("dialog fieldset").count() == 3
             for fieldset in page.locator("dialog fieldset").all():
                 fieldset.locator("input").first.check()
             page.click("dialog form button")
-            assert "/ 2" in page.locator(".cert").inner_text()
+            assert "/ 3" in page.locator(".cert").inner_text()
             page.keyboard.press("Escape")
         page.reload()
         assert page.locator("#history article").count() == 14
-        page.on("dialog", lambda d: d.accept())
+        if lang == "kk":
+            page.goto(urljoin(base,"en.html?view=practice"))
+            assert "Mathematics" in page.locator("#history").inner_text()
+            page.goto(urljoin(base,filename+"?view=practice"))
         page.click("#clear")
+        page.click("#cancel-clear")
+        assert page.locator("#history article").count() == 14
+        page.click("#clear")
+        page.click("#confirm-clear")
         assert page.locator("#history article").count() == 0
         assert not errors and not writes and not failed, (errors, writes, failed)
         assert page.locator('a[href*="admin/"],a[href*="certificates/"],a[href^="verify/"]').count() == 0

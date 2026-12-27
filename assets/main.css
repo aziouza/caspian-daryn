@@ -288,3 +288,16 @@ dialog {overscroll-behavior:contain}
 .compact .agenda{padding:16px}
 @media(max-width:850px){.planner{grid-template-columns:1fr}.agenda,.datebox{padding:16px}}
 @media(max-width:520px){.plan-row{grid-template-columns:1fr;gap:7px}.plan-time{display:flex;align-items:center;gap:10px}.plan-tabs button{font-size:13px;padding:7px}.compact .agenda,.compact .datebox{padding:10px}.datebox .month{font-size:15px}.datebox .dates button{font-size:13px;min-height:32px}.datebox .dates{gap:2px}.datebox .month button{min-width:32px;padding:6px}}
+
+/* Compact information index and in-page confirmation on small screens. */
+#directory-toggle { width:100%; justify-content:space-between; text-align:left; }
+#directory-toggle::after { content:"+"; font-size:22px; margin-inline-start:12px; }
+#directory-toggle[aria-expanded="true"]::after { content:"−"; }
+.confirmation-actions { flex-wrap:wrap; justify-content:flex-end; margin-top:24px; }
+.confirmation-actions .secondary { background:var(--soft-blue); color:var(--navy); }
+.confirmation-actions .danger { background:#982b37; color:white; }
+.footer-content { position:relative; z-index:1; display:grid; gap:6px; justify-items:center; }
+.footer-content p { margin:0; }
+.footer-content nav { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 20px; }
+.footer-content a { display:inline-flex; min-height:44px; align-items:center; }
+.footer-note { font-weight:400; }

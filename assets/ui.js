@@ -33,7 +33,6 @@ buttons.forEach(b=>b.onclick=()=>{
  buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)))
  filter()
 })
-document.querySelectorAll('[data-confirm]').forEach(b=>b.onclick=()=>confirm(b.dataset.confirm))
 document.querySelector('#print')?.addEventListener('click',()=>window.print())
 const menuButton=document.querySelector('#toggle')
 const menu=document.querySelector('header nav')
@@ -50,6 +49,23 @@ const tr=s=>s.split('|').length===3?s.split('|')[lang].trim():s
 const el=(tag,text='',cls='')=>{const n=document.createElement(tag); n.textContent=text; n.className=cls; return n}
 let plans=[]
 const feeds=document.querySelectorAll('[data-feed]')
+const directory=document.querySelector('#directory'),directoryToggle=document.querySelector('#directory-toggle')
+const narrowDirectory=window.matchMedia('(max-width: 980px)')
+function setDirectory(open){
+ directory.hidden=narrowDirectory.matches&&!open
+ directoryToggle.hidden=!narrowDirectory.matches
+ directoryToggle.setAttribute('aria-expanded',String(!directory.hidden))
+}
+directoryToggle.onclick=()=>setDirectory(directory.hidden)
+narrowDirectory.addEventListener('change',()=>setDirectory(false))
+setDirectory(false)
+const emptyFeed={
+ contact:'Ресми байланыс деректері әлі жарияланған жоқ.|Официальные контакты пока не опубликованы.|Official contact details have not been published yet.',
+ results:'Жария нәтижелер әлі жарияланған жоқ.|Публичные результаты пока не опубликованы.|No public results have been published yet.',
+ protocols:'Хаттамалар әлі жарияланған жоқ.|Протоколы пока не опубликованы.|No protocols have been published yet.',
+ winners:'Жеңімпаздар туралы ақпарат әлі жарияланған жоқ.|Информация о победителях пока не опубликована.|Winner information has not been published yet.'
+}
+let contentAvailable=false
 async function loadContent(){
  const response=await fetch('data/content.json',{cache:'no-cache'})
  if(!response.ok)throw Error()
@@ -58,7 +74,7 @@ async function loadContent(){
  for(const node of feeds){
   const key=node.dataset.feed
   const rows=(data[key]||[]).sort((a,b)=>(key==='events'?1:-1)*(a.date||'').localeCompare(b.date||''))
-  if(!rows.length)node.append(el('p',tr('Әзірге жарияланым жоқ.|Публикаций пока нет.|No entries published yet.')))
+  if(!rows.length)node.append(el('p',tr(emptyFeed[key]||'Әзірге жарияланым жоқ.|Публикаций пока нет.|No entries published yet.')))
   for(const item of rows){
    const card=el('article')
    if(item.date)card.append(el('small',item.date))
@@ -74,7 +90,7 @@ async function loadContent(){
   }
  }
 }
-const loaded=loadContent().catch(()=>feeds.forEach(n=>n.replaceChildren(el('p',tr('Жүктеу қатесі|Ошибка загрузки|Unable to load content')))))
+const loaded=loadContent().then(()=>{contentAvailable=true}).catch(()=>feeds.forEach(n=>n.replaceChildren(el('p',tr('Жүктеу қатесі|Ошибка загрузки|Unable to load content')))))
 const tests=[
  [['4x + 6 = 34. x = ?',6,7,8,1],['3, 6, 12, 24, ?',36,42,48,2],['√81 + 4² = ?',25,23,21,0]],
  [['v = 8 m/s, t = 4 s. s = ?','12 m','32 m','2 m',1],['m = 5 kg, a = 3 m/s². F = ?','15 N','8 N','2 N',0]],
@@ -217,13 +233,15 @@ function shuffle(values){
 }
 function drawQuestions(id){
  const base=tests[id],bank=base.concat(extra[id]||[])
+ const count=base.length+1
  const key='caspian-practice-draw-v1-'+id
  let last=recentQuestions.get(id)||[]
  try{
   const stored=JSON.parse(localStorage.getItem(key))
-  if(Array.isArray(stored)&&stored.length===base.length)last=stored
+  if(Array.isArray(stored)&&stored.every(i=>Number.isInteger(i)&&i>=0&&i<bank.length))last=stored
  }catch{}
- const indices=shuffle(bank.map((_,i)=>i).filter(i=>!last.includes(i))).slice(0,base.length)
+ const all=bank.map((_,i)=>i)
+ const indices=shuffle(all.filter(i=>!last.includes(i))).concat(shuffle(all.filter(i=>last.includes(i)))).slice(0,count)
  recentQuestions.set(id,indices)
  try{localStorage.setItem(key,JSON.stringify(indices))}catch{}
  return indices.map(i=>{
@@ -271,7 +289,7 @@ modal.addEventListener('click',event=>{
  backdropStart=false
  if(dismiss&&modal.open)modal.close()
 })
-const scoreText=r=>r.score+' / '+tests[r.i].length
+const scoreText=r=>r.score+' / '+(Number.isInteger(r.total)&&r.total>=r.score?r.total:tests[r.i].length)
 function certificate(r){
  const cert=el('section','','cert')
  cert.append(el('small','CASPIAN DARYN'),el('h1',tr('Сынаққа қатысу сертификаты|Сертификат участия в пробном тесте|Practice participation certificate')),el('p',tr('РЕСМИ ҚҰЖАТ ЕМЕС|НЕОФИЦИАЛЬНЫЙ ДОКУМЕНТ|UNOFFICIAL · NOT AN OFFICIAL DOCUMENT')),el('p',tr('Сынақ тесті|Пробный тест|Practice test')+' · '+subject(r.i)),el('h2',scoreText(r)),el('p',r.day))
@@ -287,7 +305,19 @@ function showHistory(history=one('#history')){
   card.append(el('strong',subject(r.i)+' · '+scoreText(r)),el('small',r.day),button);history.append(card)
  }
 }
-one('#clear').onclick=()=>{if(confirm(tr('Тазалау керек пе?|Очистить историю?|Clear history?'))){results=[];save()}}
+function confirmClear(){
+ const cancel=el('button',tr('Бас тарту|Отмена|Cancel'),'secondary')
+ const clear=el('button',tr('Тазалау|Очистить|Clear'),'danger')
+ clear.id='confirm-clear'
+ cancel.id='cancel-clear'
+ cancel.onclick=()=>modal.close()
+ clear.onclick=()=>{results=[];save();modal.close()}
+ const actions=el('div','','row confirmation-actions')
+ actions.append(cancel,clear)
+ openPanel(el('h2',tr('Тарихты тазалау керек пе?|Очистить историю?|Clear history?')),el('p',tr('Осы браузердегі барлық сынақ нәтижелері жойылады.|Все результаты пробных тестов в этом браузере будут удалены.|All practice results stored in this browser will be deleted.')),actions)
+ cancel.focus()
+}
+one('#clear').onclick=confirmClear
 showHistory()
 document.querySelectorAll('.practice').forEach(btn=>btn.onclick=()=>{
  const i=Number(btn.dataset.test),form=el('form')
@@ -303,7 +333,7 @@ document.querySelectorAll('.practice').forEach(btn=>btn.onclick=()=>{
  form.onsubmit=event=>{
   event.preventDefault()
   const data=new FormData(form),score=questions.filter((q,j)=>Number(data.get('q'+j))===q[4]).length
-  const r={i,score,day:new Date().toLocaleDateString('sv-SE')}
+  const r={i,score,total:questions.length,day:new Date().toLocaleDateString('sv-SE')}
   results=[r,...results].slice(0,20);save();certificate(r)
  }
  openPanel(el('h2',subject(i)),form)
@@ -395,7 +425,7 @@ for(const feed of feeds){
   loaded.then(()=>{
    body.replaceChildren(...Array.from(feed.children,node=>node.cloneNode(true)))
    if(feed.dataset.feed==='events'&&plans.length)calendar(body,true)
-   if(feed.dataset.feed==='results')resultSearch(body)
+   if(feed.dataset.feed==='results'&&contentAvailable)resultSearch(body)
    if(feed.dataset.feed==='resources')showBooks(body)
   })
  })
@@ -413,7 +443,7 @@ register(personal,()=>{
  if(!results.length)list.append(el('p',tr('Сіз әлі сынақ тапсырмадыңыз.|Вы ещё не проходили тесты.|You have no practice results yet.')))
  const clear=el('button',one('#clear').textContent)
  clear.hidden=!results.length
- clear.onclick=()=>{one('#clear').click();if(!results.length)modal.close()}
+ clear.onclick=confirmClear
  openPanel(el('h2',personal.querySelector('h2').textContent),personal.querySelector('p').cloneNode(true),list,clear)
 })
 for(const link of document.querySelectorAll('a[href^="#"]')){
@@ -455,10 +485,10 @@ function resultSearch(body){
   const q=input.value.trim().toLowerCase()
   const matches=rows.filter(row=>row.textContent.toLowerCase().includes(q))
   list.replaceChildren(...matches)
-  status.textContent=!rows.length?tr('Нәтижелер мен хаттамалар әлі жарияланған жоқ.|Результаты и протоколы ещё не опубликованы.|No results or protocols have been published yet.'):matches.length?'':tr('Ештеңе табылмады|Ничего не найдено|No matches')
+  status.textContent=!rows.length?tr('Нәтижелер, хаттамалар және жеңімпаздар туралы ақпарат әлі жарияланған жоқ.|Результаты, протоколы и сведения о победителях пока не опубликованы.|No results, protocols or winner information have been published yet.'):matches.length?'':tr('Ештеңе табылмады|Ничего не найдено|No matches')
  }
  input.oninput=render
- body.replaceChildren(input,status,list);render()
+ body.replaceChildren(...(rows.length?[input,status,list]:[status]));render()
 }
 function aktauDay(now=new Date()){
  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Aqtau',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now)
